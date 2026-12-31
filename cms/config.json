@@ -1,0 +1,26 @@
+{
+  "_comment": "Add Google Doc IDs here. Doc must be published to web: File → Share → Publish to web → Publish.",
+  "tech": [
+    {
+      "docId": "REPLACE_WITH_GOOGLE_DOC_ID",
+      "slug": "my-sre-journey",
+      "title": "My Journey from Electronics Engineering to Site Reliability Engineering",
+      "topic": "personal",
+      "date": "2025-09-13",
+      "readTime": "8 min read",
+      "excerpt": "From B.Tech in Electronics to Senior SRE — my transformation journey through cloud-native infrastructure, automation, and operational excellence."
+    }
+  ],
+  "shyahi": [
+    {
+      "docId": "REPLACE_WITH_GOOGLE_DOC_ID",
+      "slug": "new-poem",
+      "title": "नई कविता",
+      "genre": "कविता",
+      "date": "जनवरी २०२५",
+      "datetime": "2025-01",
+      "type": "poem",
+      "dropCap": false
+    }
+  ]
+}

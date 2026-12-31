@@ -219,34 +219,39 @@
     }
 
     /* Avatar */
+    .avatar-wrap {
+      position: relative;
+      width: 116px; height: 116px;
+      margin: 0 auto 32px;
+      flex-shrink: 0;
+    }
+
+    .avatar-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      background:
+        linear-gradient(var(--bg), var(--bg)) padding-box,
+        conic-gradient(var(--tech-accent) 0deg 180deg, var(--lit-accent) 180deg 360deg) border-box;
+      transition: background var(--transition);
+      pointer-events: none;
+    }
+
     .avatar {
-      width: 100px; height: 100px;
+      position: absolute;
+      inset: 8px;
       border-radius: 50%;
       overflow: hidden;
-      margin: 0 auto 28px;
-      box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--border-strong), var(--shadow-md);
+      box-shadow: 0 0 0 3px var(--bg), var(--shadow-md);
       transition: box-shadow var(--transition);
-      position: relative;
-      flex-shrink: 0;
     }
 
     .avatar img {
       width: 100%; height: 100%;
       object-fit: cover;
       display: block;
-    }
-
-    /* Split ring: half tech, half lit */
-    .avatar::after {
-      content: '';
-      position: absolute;
-      inset: -8px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      background:
-        linear-gradient(var(--bg), var(--bg)) padding-box,
-        conic-gradient(var(--tech-accent) 0deg 180deg, var(--lit-accent) 180deg 360deg) border-box;
-      transition: background var(--transition);
     }
 
     .hero-name {
@@ -604,8 +609,10 @@
 
       <!-- Author Hero -->
       <section class="hero" aria-label="Author introduction">
-        <div class="avatar">
-          <img src="avatar.png" alt="Abhishek" width="100" height="100" />
+        <div class="avatar-wrap">
+          <div class="avatar">
+            <img src="avatar.png" alt="Abhishek" width="100" height="100" />
+          </div>
         </div>
         <h1 class="hero-name">Abhishek</h1>
         <p class="hero-domain">a7vicky.in</p>

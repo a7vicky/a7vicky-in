@@ -17,6 +17,9 @@ cd "$BLOG_DIR" && npm ci --silent
 echo "▸ Building tech blog (basePath=/tech)..."
 NEXT_PUBLIC_BASE_PATH=/tech NODE_ENV=production npm run build --silent
 
+echo "▸ Syncing Google Docs content (skipped if no real docIds)..."
+cd "$REPO_ROOT" && node cms/sync.mjs || true
+
 echo "▸ Assembling dist/..."
 rm -rf "$DIST"
 mkdir -p "$DIST/shyahi" "$DIST/tech"
