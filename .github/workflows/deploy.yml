@@ -59,11 +59,13 @@ jobs:
 
           # / — author homepage
           cp root-site/index.html  dist/index.html
+          cp root-site/avatar.png  dist/avatar.png
           cp root-site/CNAME       dist/CNAME
           touch dist/.nojekyll
 
           # /shyahi — literary site
           cp shyahi-src/index.html dist/shyahi/index.html
+          cp shyahi-src/avatar.png dist/shyahi/avatar.png
 
           # /tech — Next.js static export
           cp -r blog-src/out/. dist/tech/

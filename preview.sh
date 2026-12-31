@@ -22,7 +22,9 @@ rm -rf "$DIST"
 mkdir -p "$DIST/shyahi" "$DIST/tech"
 
 cp "$REPO_ROOT/index.html"     "$DIST/index.html"
+cp "$REPO_ROOT/avatar.png"     "$DIST/avatar.png"
 cp "$SHYAHI_DIR/index.html"    "$DIST/shyahi/index.html"
+cp "$SHYAHI_DIR/avatar.png"    "$DIST/shyahi/avatar.png"
 cp -r "$BLOG_DIR/out/."        "$DIST/tech/"
 
 echo "▸ Serving unified site at http://localhost:$PORT"
