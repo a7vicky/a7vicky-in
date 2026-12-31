@@ -1,31 +1,27 @@
 #!/usr/bin/env node
 /**
- * Google Docs → Site sync
- * ─────────────────────────────────────────────────────────────────
- * DROP-IN WORKFLOW — no config.json editing needed.
+ * File-based CMS sync
+ * ───────────────────────────────────────────────────────────────────────
+ * DROP A FILE, RUN SYNC, COMMIT.
  *
- * To publish a new TECH article:
- *   1. Write in Google Docs.
- *   2. File → Share → Publish to web → Publish.
- *   3. Copy the Doc ID from the URL:
- *        docs.google.com/document/d/<DOC_ID>/edit
- *   4. Create  cms/tech/<slug>.json  — minimum required:
- *        { "docId": "<DOC_ID>", "topic": "sre", "date": "2025-01-15" }
- *      title, excerpt, readTime are auto-extracted from the doc.
- *   5. git add + commit → GitHub Actions syncs & deploys automatically.
- *      Or run locally: node cms/sync.mjs
+ * TECH POSTS — drop in  cms/tech/
+ *   • slug.html   Export from Google Docs: File → Download → Web Page (.html)
+ *   • slug.md     Paste from "Docs to Markdown" add-on, or write directly
+ *   • slug.json   (optional) metadata override: { topic, date, readTime, excerpt }
+ *   slug = filename without extension = URL slug of the post
  *
- * To publish a new SHYAHI poem / story:
- *   1-3. Same as above.
- *   4. Create  cms/shyahi/<slug>.json  — minimum required:
- *        { "docId": "<DOC_ID>", "type": "poem", "genre": "कविता",
- *          "date": "जनवरी २०२५", "datetime": "2025-01" }
- *   5. git add + commit → auto-deployed.
- * ─────────────────────────────────────────────────────────────────
+ * SHYAHI PIECES — drop in  cms/shyahi/
+ *   • slug.html   Google Docs HTML export
+ *   • slug.md     Markdown — blank lines separate stanzas (for poems)
+ *   • slug.json   (required for new pieces) metadata:
+ *                 { type:"poem"|"prose", genre:"कविता", date:"जनवरी २०२५", datetime:"2025-01" }
+ *
+ * Run:  node cms/sync.mjs
+ * ───────────────────────────────────────────────────────────────────────
  */
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'fs';
-import { join, basename, dirname } from 'path';
+import { join, basename, extname, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dir     = dirname(fileURLToPath(import.meta.url));
@@ -33,17 +29,16 @@ const root      = join(__dir, '..');
 const blogDir   = join(root, '..', 'a7vicky-blog');
 const shyahiDir = join(root, '..', 'a7vicky-shyahi');
 
-// ── HTML utilities ────────────────────────────────────────────────────────
+// ── Utilities ──────────────────────────────────────────────────────────────
 
-function decodeEntities(str) {
-  return str
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
+function decodeEntities(s) {
+  return s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+           .replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ')
+           .replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n));
 }
 
 function stripTags(html) {
-  return decodeEntities(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+  return decodeEntities(html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim());
 }
 
 function extractBody(html) {
@@ -53,155 +48,168 @@ function extractBody(html) {
 
 function extractTitle(html) {
   const m = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-  if (!m) return '';
-  return m[1].replace(/\s*[-–—]\s*Google Docs\s*$/i, '').trim();
+  return m ? m[1].replace(/\s*[-–—]\s*Google Docs\s*$/i,'').trim() : '';
 }
 
 function extractExcerpt(html) {
   const body = extractBody(html);
   const m = body.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
   if (!m) return '';
-  const text = stripTags(m[1]).replace(/\s+/g, ' ').trim();
-  return text.length > 160 ? text.slice(0, 157) + '…' : text;
+  const t = stripTags(m[1]).replace(/\s+/g,' ').trim();
+  return t.length > 160 ? t.slice(0,157)+'…' : t;
 }
 
-// ── HTML → Markdown ───────────────────────────────────────────────────────
+// ── HTML → Markdown ────────────────────────────────────────────────────────
 
 function htmlToMarkdown(html) {
-  let body = extractBody(html);
+  let b = extractBody(html);
+  b = b.replace(/<script[\s\S]*?<\/script>/gi,'');
+  b = b.replace(/<style[\s\S]*?<\/style>/gi,'');
+  b = b.replace(/<!--[\s\S]*?-->/g,'');
 
-  body = body.replace(/<script[\s\S]*?<\/script>/gi, '');
-  body = body.replace(/<style[\s\S]*?<\/style>/gi, '');
-  body = body.replace(/<!--[\s\S]*?-->/g, '');
+  b = b.replace(/<(b|strong)[^>]*>([\s\S]*?)<\/\1>/gi,(_,_t,c)=>`**${stripTags(c)}**`);
+  b = b.replace(/<(i|em)[^>]*>([\s\S]*?)<\/\1>/gi,(_,_t,c)=>`*${stripTags(c)}*`);
+  b = b.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi,(_,c)=>`\`${stripTags(c)}\``);
+  b = b.replace(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,(_,href,t)=>`[${stripTags(t)}](${href})`);
+  b = b.replace(/<span[^>]*font-weight:\s*700[^>]*>([\s\S]*?)<\/span>/gi,(_,c)=>`**${stripTags(c)}**`);
+  b = b.replace(/<span[^>]*font-style:\s*italic[^>]*>([\s\S]*?)<\/span>/gi,(_,c)=>`*${stripTags(c)}*`);
 
-  body = body.replace(/<(b|strong)[^>]*>([\s\S]*?)<\/\1>/gi, (_, _t, c) => `**${stripTags(c)}**`);
-  body = body.replace(/<(i|em)[^>]*>([\s\S]*?)<\/\1>/gi, (_, _t, c) => `*${stripTags(c)}*`);
-  body = body.replace(/<(s|del)[^>]*>([\s\S]*?)<\/\1>/gi, (_, _t, c) => `~~${stripTags(c)}~~`);
-  body = body.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, c) => `\`${stripTags(c)}\``);
-  body = body.replace(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,
-    (_, href, text) => `[${stripTags(text)}](${href})`);
-  body = body.replace(/<span[^>]*font-weight:\s*700[^>]*>([\s\S]*?)<\/span>/gi, (_, c) => `**${stripTags(c)}**`);
-  body = body.replace(/<span[^>]*font-style:\s*italic[^>]*>([\s\S]*?)<\/span>/gi, (_, c) => `*${stripTags(c)}*`);
-
-  for (const [n, hashes] of [['1','#'],['2','##'],['3','###'],['4','####']]) {
-    const re = new RegExp(`<h${n}[^>]*>([\\s\\S]*?)<\\/h${n}>`, 'gi');
-    body = body.replace(re, (_, c) => `\n${hashes} ${stripTags(c).trim()}\n`);
+  for (const [n,h] of [['1','#'],['2','##'],['3','###'],['4','####']]) {
+    b = b.replace(new RegExp(`<h${n}[^>]*>([\\s\\S]*?)<\\/h${n}>`, 'gi'),
+      (_,c) => `\n${h} ${stripTags(c).trim()}\n`);
   }
 
-  body = body.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_, c) => `\n\`\`\`\n${stripTags(c)}\n\`\`\`\n`);
-  body = body.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, (_, c) => `\n- ${stripTags(c).trim()}`);
-  body = body.replace(/<\/[uo]l>/gi, '\n');
-  body = body.replace(/<[uo]l[^>]*>/gi, '');
-  body = body.replace(/<hr[^>]*>/gi, '\n---\n');
-  body = body.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, (_, c) => {
-    const text = stripTags(c).trim();
-    return text ? `\n${text}\n` : '\n';
+  b = b.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi,(_,c)=>`\n\`\`\`\n${stripTags(c)}\n\`\`\`\n`);
+  b = b.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi,(_,c)=>`\n- ${stripTags(c).trim()}`);
+  b = b.replace(/<\/[uo]l>/gi,'\n');
+  b = b.replace(/<[uo]l[^>]*>/gi,'');
+  b = b.replace(/<hr[^>]*>/gi,'\n---\n');
+  b = b.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi,(_,c)=>{
+    const t = stripTags(c).trim(); return t ? `\n${t}\n` : '\n';
   });
-
-  body = body.replace(/<[^>]+>/g, '');
-  body = decodeEntities(body);
-  return body.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  b = b.replace(/<[^>]+>/g,'');
+  b = decodeEntities(b);
+  return b.replace(/\r\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 
-// ── HTML → Shyahi stanzas / paragraphs ───────────────────────────────────
+// ── HTML → Shyahi stanzas ──────────────────────────────────────────────────
 
 function htmlToShyahiPiece(html, meta) {
   const body = extractBody(html);
   const paraRe = /<p[^>]*>([\s\S]*?)<\/p>/gi;
   const paras = [];
   let m;
-  while ((m = paraRe.exec(body)) !== null) {
+  while ((m = paraRe.exec(body)) !== null)
     paras.push(decodeEntities(stripTags(m[1]).trim()));
-  }
 
+  return buildShyahiPiece(paras, meta);
+}
+
+function mdToShyahiPiece(md, meta) {
+  const paras = md.split(/\n{2,}/).map(b => b.replace(/\n/g,' ').trim()).filter(Boolean);
+  return buildShyahiPiece(paras, meta);
+}
+
+function buildShyahiPiece(paras, meta) {
   if (meta.type === 'poem') {
     const stanzas = [];
     let cur = [];
     for (const p of paras) {
       if (!p) { if (cur.length) { stanzas.push(cur); cur = []; } }
-      else cur.push(p);
+      else {
+        // Each line in a stanza may be separated by \n inside paragraph
+        const lines = p.split('\n').map(l=>l.trim()).filter(Boolean);
+        if (lines.length > 1) { cur.push(...lines); }
+        else { cur.push(p); }
+      }
     }
     if (cur.length) stanzas.push(cur);
     return { ...meta, stanzas };
   }
-
   return { ...meta, paragraphs: paras.filter(Boolean) };
 }
 
-// ── Fetch a published Google Doc ──────────────────────────────────────────
+// ── Read a CMS dir entry (content + optional meta) ─────────────────────────
 
-async function fetchDoc(docId) {
-  const url = `https://docs.google.com/document/d/${docId}/pub`;
-  process.stdout.write(`  fetching … `);
-  const res = await fetch(url, {
-    headers: { 'User-Agent': 'a7vicky-cms-sync/2.0' },
-    redirect: 'follow',
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  const html = await res.text();
-  process.stdout.write('ok\n');
-  return html;
+function readCmsEntry(dir, baseName) {
+  const htmlPath = join(dir, baseName + '.html');
+  const mdPath   = join(dir, baseName + '.md');
+  const jsonPath = join(dir, baseName + '.json');
+
+  const meta = existsSync(jsonPath)
+    ? JSON.parse(readFileSync(jsonPath, 'utf8'))
+    : {};
+  meta.slug = meta.slug || baseName;
+
+  if (existsSync(htmlPath)) {
+    return { content: readFileSync(htmlPath, 'utf8'), format: 'html', meta };
+  }
+  if (existsSync(mdPath)) {
+    return { content: readFileSync(mdPath, 'utf8'), format: 'md', meta };
+  }
+  return null;
 }
 
-// ── Read all .json files from a CMS sub-directory ─────────────────────────
+// ── Discover content files in a CMS sub-dir ───────────────────────────────
 
-function readCmsDir(subdir) {
+function listBases(subdir) {
   const dir = join(__dir, subdir);
   if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter(f => f.endsWith('.json'))
-    .map(f => {
-      const data = JSON.parse(readFileSync(join(dir, f), 'utf8'));
-      if (!data.slug) data.slug = basename(f, '.json');
-      return data;
-    });
+  const seen = new Set();
+  readdirSync(dir).forEach(f => {
+    const ext = extname(f);
+    if (['.html','.md','.json'].includes(ext))
+      seen.add(basename(f, ext));
+  });
+  return [...seen];
 }
 
-// ── Sync tech blog posts ──────────────────────────────────────────────────
+// ── Sync tech posts ────────────────────────────────────────────────────────
 
 async function syncTech() {
-  const posts = readCmsDir('tech').filter(p => p.docId && !p.docId.startsWith('REPLACE'));
-  if (!posts.length) {
-    console.log('  no tech docs configured — add real docIds to cms/tech/*.json');
+  const bases = listBases('tech');
+  if (!bases.length) {
+    console.log('  no files in cms/tech/ — drop a .html or .md file to add a post');
     return;
   }
 
-  for (const post of posts) {
-    try {
-      const html    = await fetchDoc(post.docId);
-      const title   = post.title   || extractTitle(html) || post.slug;
-      const excerpt = post.excerpt || extractExcerpt(html);
-      const topic   = post.topic   || 'general';
-      const date    = post.date    || new Date().toISOString().slice(0, 10);
-      const md      = htmlToMarkdown(html);
+  for (const base of bases) {
+    const entry = readCmsEntry(join(__dir, 'tech'), base);
+    if (!entry) continue;
 
-      const topicDir = join(blogDir, 'posts', topic);
-      if (!existsSync(topicDir)) mkdirSync(topicDir, { recursive: true });
+    const { content, format, meta } = entry;
+    const md = format === 'html' ? htmlToMarkdown(content) : content;
 
-      const frontmatter = [
-        '---',
-        `title: "${title.replace(/"/g, '\\"')}"`,
-        `topic: ${topic}`,
-        `date: "${date}"`,
-        `readTime: "${post.readTime || '5 min read'}"`,
-        `excerpt: "${excerpt.replace(/"/g, '\\"')}"`,
-        '---\n',
-      ].join('\n');
+    const title   = meta.title   || (format === 'html' ? extractTitle(content) : '') || base;
+    const excerpt = meta.excerpt || (format === 'html' ? extractExcerpt(content) : md.split('\n')[0] || '');
+    const topic   = meta.topic   || 'general';
+    const date    = meta.date    || new Date().toISOString().slice(0,10);
 
-      writeFileSync(join(topicDir, `${post.slug}.md`), frontmatter + md);
-      console.log(`  ✓ posts/${topic}/${post.slug}.md`);
-    } catch (e) {
-      console.error(`  ✗ ${post.slug}: ${e.message}`);
-    }
+    const topicDir = join(blogDir, 'posts', topic);
+    if (!existsSync(topicDir)) mkdirSync(topicDir, { recursive: true });
+
+    const fm = [
+      '---',
+      `title: "${title.replace(/"/g,'\\"')}"`,
+      `topic: ${topic}`,
+      `date: "${date}"`,
+      `readTime: "${meta.readTime || '5 min read'}"`,
+      `excerpt: "${excerpt.replace(/"/g,'\\"')}"`,
+      '---\n',
+    ].join('\n');
+
+    const dest = join(topicDir, `${meta.slug}.md`);
+    writeFileSync(dest, fm + md);
+    console.log(`  ✓ posts/${topic}/${meta.slug}.md`);
   }
 }
 
-// ── Sync shyahi pieces ────────────────────────────────────────────────────
+// ── Sync shyahi pieces ─────────────────────────────────────────────────────
 
 async function syncShyahi() {
-  const toSync = readCmsDir('shyahi').filter(p => p.docId && !p.docId.startsWith('REPLACE'));
-  if (!toSync.length) {
-    console.log('  no shyahi docs configured — add real docIds to cms/shyahi/*.json');
+  const bases = listBases('shyahi');
+  if (!bases.length) {
+    console.log('  no files in cms/shyahi/ — drop a .html or .md + .json to add a piece');
     return;
   }
 
@@ -210,34 +218,28 @@ async function syncShyahi() {
     ? JSON.parse(readFileSync(piecesPath, 'utf8'))
     : { pieces: [] };
 
-  for (const meta of toSync) {
-    try {
-      const html  = await fetchDoc(meta.docId);
-      const piece = htmlToShyahiPiece(html, {
-        slug:     meta.slug,
-        title:    meta.title    || extractTitle(html) || meta.slug,
-        genre:    meta.genre    || 'गद्य',
-        date:     meta.date     || new Date().toLocaleDateString('hi-IN', { month: 'long', year: 'numeric' }),
-        datetime: meta.datetime || new Date().toISOString().slice(0, 7),
-        type:     meta.type     || 'prose',
-        dropCap:  meta.dropCap  ?? (meta.type === 'prose'),
-      });
+  for (const base of bases) {
+    const entry = readCmsEntry(join(__dir, 'shyahi'), base);
+    if (!entry) continue;
 
-      const idx = existing.pieces.findIndex(p => p.slug === meta.slug);
-      if (idx >= 0) existing.pieces[idx] = piece;
-      else existing.pieces.unshift(piece);
+    const { content, format, meta } = entry;
+    const title    = meta.title    || (format === 'html' ? extractTitle(content) : '') || base;
+    const piece    = format === 'html'
+      ? htmlToShyahiPiece(content, { ...meta, title, type: meta.type || 'prose', genre: meta.genre || 'गद्य', slug: meta.slug })
+      : mdToShyahiPiece(content,   { ...meta, title, type: meta.type || 'prose', genre: meta.genre || 'गद्य', slug: meta.slug });
 
-      console.log(`  ✓ shyahi/${meta.slug}`);
-    } catch (e) {
-      console.error(`  ✗ ${meta.slug}: ${e.message}`);
-    }
+    const idx = existing.pieces.findIndex(p => p.slug === meta.slug);
+    if (idx >= 0) existing.pieces[idx] = piece;
+    else existing.pieces.unshift(piece);
+
+    console.log(`  ✓ shyahi/${meta.slug}`);
   }
 
   writeFileSync(piecesPath, JSON.stringify(existing, null, 2));
-  console.log(`  → pieces.json updated (${existing.pieces.length} pieces)`);
+  console.log(`  → pieces.json (${existing.pieces.length} pieces)`);
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────
+// ── Main ───────────────────────────────────────────────────────────────────
 
 console.log('\n▸ Syncing tech posts from cms/tech/…');
 await syncTech();
