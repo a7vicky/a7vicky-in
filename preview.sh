@@ -22,12 +22,12 @@ cd "$REPO_ROOT" && node cms/sync.mjs || true
 
 echo "▸ Assembling dist/..."
 rm -rf "$DIST"
-mkdir -p "$DIST/shyahi" "$DIST/tech"
+mkdir -p "$DIST/syahi" "$DIST/tech"
 
 cp "$REPO_ROOT/index.html"     "$DIST/index.html"
 cp "$REPO_ROOT/avatar.png"     "$DIST/avatar.png"
-cp "$SHYAHI_DIR/index.html"    "$DIST/shyahi/index.html"
-cp "$SHYAHI_DIR/avatar.png"    "$DIST/shyahi/avatar.png"
+cp "$SHYAHI_DIR/index.html"    "$DIST/syahi/index.html"
+cp "$SHYAHI_DIR/avatar.png"    "$DIST/syahi/avatar.png"
 
   # /galiyara
   mkdir -p "$DIST/galiyara"

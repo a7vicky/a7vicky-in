@@ -60,7 +60,7 @@ jobs:
 
       - name: Assemble site
         run: |
-          mkdir -p dist/shyahi dist/tech
+          mkdir -p dist/syahi dist/tech
 
           # / — author homepage
           cp root-site/index.html  dist/index.html
@@ -69,9 +69,9 @@ jobs:
           touch dist/.nojekyll
 
           # /shyahi — literary site
-          cp shyahi-src/index.html dist/shyahi/index.html
-          cp shyahi-src/avatar.png dist/shyahi/avatar.png
-          [ -f shyahi-src/pieces.json ] && cp shyahi-src/pieces.json dist/shyahi/pieces.json || true
+          cp shyahi-src/index.html dist/syahi/index.html
+          cp shyahi-src/avatar.png dist/syahi/avatar.png
+          [ -f shyahi-src/pieces.json ] && cp shyahi-src/pieces.json dist/syahi/pieces.json || true
 
           # /galiyara — photo gallery
           mkdir -p dist/galiyara
