@@ -1,0 +1,13 @@
+{
+  "photos": [
+    { "id":"p1","url":"https://picsum.photos/id/10/1200/800","thumb":"https://picsum.photos/id/10/600/400","caption":"पहाड़ों में सुबह","date":"Nov 2024","w":1200,"h":800 },
+    { "id":"p2","url":"https://picsum.photos/id/15/800/1200","thumb":"https://picsum.photos/id/15/400/600","caption":"बरसात के बाद","date":"Oct 2024","w":800,"h":1200 },
+    { "id":"p3","url":"https://picsum.photos/id/29/1200/800","thumb":"https://picsum.photos/id/29/600/400","caption":"शाम की रोशनी","date":"Oct 2024","w":1200,"h":800 },
+    { "id":"p4","url":"https://picsum.photos/id/42/1000/1200","thumb":"https://picsum.photos/id/42/500/600","caption":"पुरानी गली","date":"Sep 2024","w":1000,"h":1200 },
+    { "id":"p5","url":"https://picsum.photos/id/65/1200/800","thumb":"https://picsum.photos/id/65/600/400","caption":"धुंध में पेड़","date":"Sep 2024","w":1200,"h":800 },
+    { "id":"p6","url":"https://picsum.photos/id/82/900/1200","thumb":"https://picsum.photos/id/82/450/600","caption":"रास्ता","date":"Aug 2024","w":900,"h":1200 },
+    { "id":"p7","url":"https://picsum.photos/id/119/1200/800","thumb":"https://picsum.photos/id/119/600/400","caption":"नदी किनारे","date":"Aug 2024","w":1200,"h":800 },
+    { "id":"p8","url":"https://picsum.photos/id/137/800/1000","thumb":"https://picsum.photos/id/137/400/500","caption":"पत्थर और पानी","date":"Jul 2024","w":800,"h":1000 },
+    { "id":"p9","url":"https://picsum.photos/id/160/1200/800","thumb":"https://picsum.photos/id/160/600/400","caption":"आकाश","date":"Jul 2024","w":1200,"h":800 }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "_setup": "Run  node cms/galiyara/setup-auth.mjs  once to get credentials, then set env vars.",
+  "albumId": "REPLACE_WITH_GOOGLE_PHOTOS_ALBUM_ID",
+  "maxPhotos": 100,
+  "captions": {
+    "PHOTO_ID_EXAMPLE": {
+      "text": "फ़्रेम में बंद लम्हा",
+      "date": "Jan 2025"
+    }
+  }
+}

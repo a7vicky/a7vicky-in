@@ -239,6 +239,75 @@ async function syncShyahi() {
   console.log(`  → pieces.json (${existing.pieces.length} pieces)`);
 }
 
+
+// ── Sync Google Photos → galiyara/photos.json ─────────────────────────────
+
+async function syncGaliyara() {
+  const configPath = join(__dir, 'galiyara', 'config.json');
+  if (!existsSync(configPath)) {
+    console.log('  no cms/galiyara/config.json — skipping');
+    return;
+  }
+
+  const config = JSON.parse(readFileSync(configPath, 'utf8'));
+  if (!config.albumId || config.albumId.startsWith('REPLACE')) {
+    console.log('  no album ID in cms/galiyara/config.json — skipping');
+    return;
+  }
+
+  const clientId     = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
+
+  if (!clientId || !clientSecret || !refreshToken) {
+    console.log('  missing GOOGLE_CLIENT_ID/SECRET/REFRESH_TOKEN — run cms/galiyara/setup-auth.mjs first');
+    return;
+  }
+
+  // Exchange refresh token for access token
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId, client_secret: clientSecret,
+      refresh_token: refreshToken, grant_type: 'refresh_token',
+    }),
+  });
+  const { access_token, error } = await tokenRes.json();
+  if (error) { console.error('  ✗ token error:', error); return; }
+
+  // Fetch photos from album
+  const photos = [];
+  let pageToken = '';
+  do {
+    const body = { albumId: config.albumId, pageSize: 100 };
+    if (pageToken) body.pageToken = pageToken;
+    const res = await fetch('https://photoslibrary.googleapis.com/v1/mediaItems:search', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    for (const item of (data.mediaItems || [])) {
+      if (!item.mimeType?.startsWith('image/')) continue;
+      const override = config.captions?.[item.id] || {};
+      photos.push({
+        id:      item.id,
+        url:     item.baseUrl + '=w2048',
+        thumb:   item.baseUrl + '=w700',
+        caption: override.text || '',
+        date:    override.date || item.mediaMetadata?.creationTime?.slice(0, 7) || '',
+        w:       +(item.mediaMetadata?.width  || 0),
+        h:       +(item.mediaMetadata?.height || 0),
+      });
+    }
+    pageToken = data.nextPageToken || '';
+  } while (pageToken && photos.length < (config.maxPhotos || 100));
+
+  const dest = join(root, 'galiyara', 'photos.json');
+  writeFileSync(dest, JSON.stringify({ photos }, null, 2));
+  console.log(`  ✓ galiyara/photos.json (${photos.length} photos)`);
+}
 // ── Main ───────────────────────────────────────────────────────────────────
 
 console.log('\n▸ Syncing tech posts from cms/tech/…');
@@ -246,5 +315,8 @@ await syncTech();
 
 console.log('\n▸ Syncing shyahi pieces from cms/shyahi/…');
 await syncShyahi();
+
+console.log('\n▸ Syncing Google Photos → galiyara…');
+await syncGaliyara();
 
 console.log('\nDone.\n');

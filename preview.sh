@@ -28,6 +28,10 @@ cp "$REPO_ROOT/index.html"     "$DIST/index.html"
 cp "$REPO_ROOT/avatar.png"     "$DIST/avatar.png"
 cp "$SHYAHI_DIR/index.html"    "$DIST/shyahi/index.html"
 cp "$SHYAHI_DIR/avatar.png"    "$DIST/shyahi/avatar.png"
+
+  # /galiyara
+  mkdir -p "$DIST/galiyara"
+  cp -r "$REPO_ROOT/galiyara/." "$DIST/galiyara/"
 cp -r "$BLOG_DIR/out/."        "$DIST/tech/"
 
 echo "▸ Serving unified site at http://localhost:$PORT"
