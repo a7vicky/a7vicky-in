@@ -26,7 +26,7 @@
  *        Or:   ./publish.sh --galiyara
  *
  * ── MODE 2: Private folder + OAuth ──────────────────────────────────────
- *   Works for any folder, even private. Needs a one-time OAuth setup.
+ *   Required for Google Docs; also lists photos in private folders.
  *   Run this script with --oauth flag: node cms/galiyara/setup-auth.mjs --oauth
  *
  * ── Photo captions ───────────────────────────────────────────────────────
@@ -72,52 +72,56 @@ For a private folder, run:  node cms/galiyara/setup-auth.mjs --oauth
   process.exit(0);
 }
 
-// ── OAuth mode ──────────────────────────────────────────────────────────────
-
-console.log('\n── Galiyara → Google Drive (Mode 2: OAuth for private folders) ────────\n');
-console.log('Prerequisites:');
-console.log('  1. console.cloud.google.com → project → Enable "Google Drive API"');
-console.log('  2. OAuth consent screen → External → add your email as test user');
-console.log('  3. Credentials → OAuth 2.0 Client ID → Desktop app → copy ID + Secret\n');
-
-const clientId     = process.env.GOOGLE_CLIENT_ID     || await ask('Google Client ID:     ');
+// OAuth desktop flow: loopback callback, no deprecated copy/paste authorization codes.
+const { createServer } = await import('node:http');
+const { randomBytes } = await import('node:crypto');
+const { readFileSync, writeFileSync, existsSync } = await import('node:fs');
+const { fileURLToPath } = await import('node:url');
+console.log('Enable Google Drive API and create an OAuth Desktop app client first.');
+console.log('Use an Internal app when eligible, or an External app in Production for durable refresh tokens.');
+console.log('External apps left in Testing can require reconnection after seven days.');
+const clientId = process.env.GOOGLE_CLIENT_ID || await ask('Google Client ID: ');
 const clientSecret = process.env.GOOGLE_CLIENT_SECRET || await ask('Google Client Secret: ');
-
-const authUrl = 'https://accounts.google.com/o/oauth2/auth?' + new URLSearchParams({
-  client_id:     clientId,
-  redirect_uri:  'urn:ietf:wg:oauth:2.0:oob',
-  response_type: 'code',
-  scope:         'https://www.googleapis.com/auth/drive.readonly',
-  access_type:   'offline',
-  prompt:        'consent',
-});
-
-console.log('\nOpen this URL in your browser:\n');
-console.log(authUrl);
-console.log('\nGrant access → paste the authorization code below.\n');
-
-const code = await ask('Authorization code: ');
 rl.close();
-
-const res = await fetch('https://oauth2.googleapis.com/token', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-  body: new URLSearchParams({
-    client_id:     clientId,
-    client_secret: clientSecret,
-    code,
-    redirect_uri:  'urn:ietf:wg:oauth:2.0:oob',
-    grant_type:    'authorization_code',
-  }),
+const state = randomBytes(24).toString('hex');
+let finish;
+const codePromise = new Promise(resolve => { finish = resolve; });
+const server = createServer((req, res) => {
+  const url = new URL(req.url, 'http://127.0.0.1');
+  if (url.pathname !== '/callback' || url.searchParams.get('state') !== state) {
+    res.writeHead(400); res.end('Invalid authorization callback.'); return;
+  }
+  const code = url.searchParams.get('code');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.end(code ? 'Connected. Return to your terminal to finish setup.' : 'Authorization declined. Return to your terminal.');
+  finish(code);
 });
-
-const { refresh_token, error } = await res.json();
-if (error) { console.error('\n✗ Error:', error); process.exit(1); }
-
-console.log('\n✓ Done! Add these to GitHub Actions secrets (Settings → Secrets → Actions):\n');
-console.log(`GOOGLE_CLIENT_ID=${clientId}`);
-console.log(`GOOGLE_CLIENT_SECRET=${clientSecret}`);
-console.log(`GOOGLE_REFRESH_TOKEN=${refresh_token}`);
-console.log('\nNote: even with OAuth, photos must be "Anyone with the link can view"');
-console.log('so the gallery page can load them in visitors\' browsers.\n');
-console.log('Then set "folderId" in cms/galiyara/config.json and run ./publish.sh --galiyara\n');
+await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+const redirect_uri = `http://127.0.0.1:${server.address().port}/callback`;
+const timer = setTimeout(() => finish(null), 300000);
+try {
+  const params = new URLSearchParams({ client_id: clientId, redirect_uri, response_type: 'code',
+    scope: 'https://www.googleapis.com/auth/drive.readonly', access_type: 'offline', prompt: 'consent', state });
+  console.log(`Open this URL in your browser:\nhttps://accounts.google.com/o/oauth2/v2/auth?${params}`);
+  const code = await codePromise;
+  if (!code) throw new Error('Authorization cancelled or timed out. Run setup again.');
+  const response = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, code, redirect_uri, grant_type: 'authorization_code' }),
+    signal: AbortSignal.timeout(30000)
+  });
+  const result = await response.json();
+  if (!response.ok || !result.refresh_token) throw new Error('Google authorization failed or did not return a refresh token.');
+  const values = { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret, GOOGLE_REFRESH_TOKEN: result.refresh_token };
+  const envPath = fileURLToPath(new URL('../../.env', import.meta.url));
+  const previous = existsSync(envPath) ? readFileSync(envPath, 'utf8') : '';
+  const retained = previous.split('\n').filter(line => !Object.keys(values).some(key => line.startsWith(key + '='))).join('\n').trim();
+  const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
+  writeFileSync(envPath, retained + '\n' + Object.entries(values).map(([key,value]) => `${key}=${quote(value)}`).join('\n') + '\n', { mode: 0o600 });
+  console.log('Saved credentials to the gitignored .env file. Do not commit or share it.');
+  console.log('Add GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REFRESH_TOKEN from .env to GitHub Actions secrets.');
+  console.log('Then replace the folder links in cms/docs/config.json and cms/galiyara/config.json.');
+} finally {
+  clearTimeout(timer);
+  server.close();
+}

@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Auto-sync from Google Drive every 6 hours so new photos appear without a manual push
+    # Publish Google Docs writing and Drive photos every 6 hours
     - cron: '0 */6 * * *'
 
 permissions:
@@ -29,9 +29,8 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Sync content (Drive photos + YouTube + syahi + tech → JSON/HTML)
+      - name: Sync Google Docs, photos, and local content
         run: node cms/sync.mjs
-        continue-on-error: true
         env:
           GOOGLE_API_KEY:       ${{ secrets.GOOGLE_API_KEY }}
           GOOGLE_CLIENT_ID:     ${{ secrets.GOOGLE_CLIENT_ID }}
@@ -39,10 +38,15 @@ jobs:
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           YOUTUBE_API_KEY:      ${{ secrets.YOUTUBE_API_KEY }}
 
+      - name: Assemble public site
+        run: |
+          mkdir -p dist
+          cp -r index.html avatar.png CNAME .nojekyll tech syahi galiyara mehfil dist/
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
 
   deploy:
     needs: build

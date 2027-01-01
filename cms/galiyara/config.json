@@ -1,7 +1,7 @@
 {
   "_setup": "See cms/galiyara/setup-auth.mjs for step-by-step instructions.",
   "_modes": "Mode 1 (easy): public folder + GOOGLE_API_KEY env var. Mode 2 (private): GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET + GOOGLE_REFRESH_TOKEN.",
-  "folderId": "REPLACE_WITH_DRIVE_FOLDER_ID",
+  "folderId": "https://drive.google.com/drive/folders/REPLACE_WITH_PHOTOS_FOLDER_ID",
   "maxPhotos": 100,
   "orderBy": "createdTime desc",
   "captions": {

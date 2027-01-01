@@ -20,7 +20,8 @@
  * ───────────────────────────────────────────────────────────────────────
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'fs';
+import { importDocs, folderId } from './docs/sync.mjs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { join, basename, extname, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -105,6 +106,9 @@ function htmlToShyahiPiece(html, meta) {
 }
 
 function mdToShyahiPiece(md, meta) {
+  if (meta.type === 'poem') {
+    return { ...meta, stanzas: md.trim().split(/\n\s*\n/).map(stanza => stanza.split('\n').map(line => line.trim()).filter(Boolean)).filter(lines => lines.length) };
+  }
   const paras = md.split(/\n{2,}/).map(b => b.replace(/\n/g,' ').trim()).filter(Boolean);
   return buildShyahiPiece(paras, meta);
 }
@@ -167,22 +171,21 @@ function listBases(subdir) {
 
 async function syncSyahi() {
   const bases = listBases('syahi');
-  if (!bases.length) {
-    console.log('  no files in cms/syahi/ — drop a .html or .md + .json to add a piece');
-    return;
-  }
+
 
   const piecesPath = join(syahiDir, 'pieces.json');
   const existing   = existsSync(piecesPath)
     ? JSON.parse(readFileSync(piecesPath, 'utf8'))
     : { pieces: [] };
 
-  for (const base of bases) {
-    const entry = readCmsEntry(join(__dir, 'syahi'), base);
+  existing.pieces = existing.pieces.filter(p => p.source !== 'google-docs' || !googleDocs.kinds.includes(p.sourceKind));
+  const entries = [...bases.map(base => readCmsEntry(join(__dir, 'syahi'), base)),
+    ...googleDocs.entries.filter(e => e.meta.sourceKind !== 'tech')];
+  for (const entry of entries) {
     if (!entry) continue;
 
     const { content, format, meta } = entry;
-    const title = meta.title || (format === 'html' ? extractTitle(content) : '') || base;
+    const title = meta.title || (format === 'html' ? extractTitle(content) : '') || meta.slug;
     const piece = format === 'html'
       ? htmlToShyahiPiece(content, { ...meta, title, type: meta.type || 'prose', genre: meta.genre || 'गद्य', slug: meta.slug })
       : mdToShyahiPiece(content,   { ...meta, title, type: meta.type || 'prose', genre: meta.genre || 'गद्य', slug: meta.slug });
@@ -194,6 +197,7 @@ async function syncSyahi() {
     console.log(`  ✓ syahi/${meta.slug}`);
   }
 
+  existing.pieces.sort((a, b) => (b.datetime || '').localeCompare(a.datetime || ''));
   writeFileSync(piecesPath, JSON.stringify(existing, null, 2));
   console.log(`  → pieces.json (${existing.pieces.length} pieces)`);
 }
@@ -212,7 +216,8 @@ async function syncGaliyara() {
   }
 
   const config = JSON.parse(readFileSync(configPath, 'utf8'));
-  if (!config.folderId || config.folderId.startsWith('REPLACE')) {
+  config.folderId = folderId(config.folderId);
+  if (!config.folderId) {
     console.log('  no folderId in cms/galiyara/config.json — see cms/galiyara/setup-auth.mjs');
     return;
   }
@@ -361,13 +366,16 @@ async function syncMehfil() {
 
 const onlyMode   = process.argv.find(a => a === '--only');
 const onlyTarget = onlyMode ? process.argv[process.argv.indexOf('--only') + 1] : null;
+if (onlyMode && !['tech', 'syahi', 'galiyara', 'mehfil', 'docs'].includes(onlyTarget)) throw new Error('Unknown sync target.');
+const googleDocs = !onlyTarget || ['tech', 'syahi', 'docs'].includes(onlyTarget)
+  ? await importDocs({ target: onlyTarget }) : { entries: [], kinds: [] };
 
-if (!onlyTarget || onlyTarget === 'tech') {
+if (!onlyTarget || ['tech', 'docs'].includes(onlyTarget)) {
   console.log('\n▸ Syncing tech posts from cms/tech/…');
   await syncTechStatic();
 }
 
-if (!onlyTarget || onlyTarget === 'syahi') {
+if (!onlyTarget || ['syahi', 'docs'].includes(onlyTarget)) {
   console.log('\n▸ Syncing syahi pieces from cms/syahi/…');
   await syncSyahi();
 }
@@ -391,11 +399,15 @@ function escHtml(s) {
 }
 
 function markdownToHtml(md) {
+  const codeTokens = [];
+  const protect = html => { codeTokens.push(html); return `\u0000${codeTokens.length - 1}\u0000`; };
+  // Escape source HTML before introducing our own tags.
+  let h = escHtml(md.replace(/\u0000/g, ''));
   // fenced code blocks first
-  let h = md.replace(/```(\w*)\n([\s\S]*?)```/g, (_,lang,code) =>
-    `<pre><code class="language-${lang}">${escHtml(code.trim())}</code></pre>`);
+  h = h.replace(/```(\w*)\n([\s\S]*?)```/g, (_,lang,code) =>
+    protect(`<pre><code class="language-${lang}">${code.trim()}</code></pre>`));
   // inline code
-  h = h.replace(/`([^`\n]+)`/g, (_,c) => `<code>${escHtml(c)}</code>`);
+  h = h.replace(/`([^`\n]+)`/g, (_,c) => protect(`<code>${c}</code>`));
   // headings
   h = h.replace(/^#### (.+)$/gm,'<h4>$1</h4>');
   h = h.replace(/^### (.+)$/gm,'<h3>$1</h3>');
@@ -408,7 +420,7 @@ function markdownToHtml(md) {
   // hr
   h = h.replace(/^---+$/gm,'<hr>');
   // blockquotes
-  h = h.replace(/^> (.+)$/gm,'<blockquote><p>$1</p></blockquote>');
+  h = h.replace(/^&gt; (.+)$/gm,'<blockquote><p>$1</p></blockquote>');
   // unordered lists
   h = h.replace(/(^- .+\n?)+/gm, block =>
     '<ul>' + block.split('\n').filter(Boolean).map(l => `<li>${l.replace(/^- /,'')}</li>`).join('') + '</ul>');
@@ -426,10 +438,10 @@ function markdownToHtml(md) {
   h = blocks.map(b => {
     b = b.trim();
     if (!b) return '';
-    if (/^<(h[1-6]|ul|ol|pre|blockquote|hr)/.test(b)) return b;
+    if (/^\u0000\d+\u0000$/.test(b) || /^<(h[1-6]|ul|ol|pre|blockquote|hr)/.test(b)) return b;
     return `<p>${b.replace(/\n/g,' ')}</p>`;
   }).join('\n');
-  return h;
+  return h.replace(/\u0000(\d+)\u0000/g, (_, index) => codeTokens[Number(index)]);
 }
 
 function postPageHtml(post, contentHtml) {
@@ -562,31 +574,30 @@ async function syncTechStatic() {
   const postsDir = join(techDir, 'posts');
   const bases    = listBases('tech');
 
-  if (!bases.length) {
-    console.log('  no files in cms/tech/ — add .html or .md files');
-    return;
-  }
+
 
   if (!existsSync(postsDir)) mkdirSync(postsDir, { recursive: true });
 
   const postsMeta = [];
 
-  for (const base of bases) {
-    const entry = readCmsEntry(join(__dir, 'tech'), base);
+  const entries = [...bases.map(base => readCmsEntry(join(__dir, 'tech'), base)),
+    ...googleDocs.entries.filter(e => e.meta.sourceKind === 'tech')];
+  for (const entry of entries) {
     if (!entry) continue;
 
     const { content, format, meta } = entry;
-    const title   = meta.title   || (format === 'html' ? extractTitle(content) : '') || base;
+    const title   = meta.title   || (format === 'html' ? extractTitle(content) : '') || meta.slug;
     const excerpt = meta.excerpt  || (format === 'html' ? extractExcerpt(content) : content.split('\n')[0] || '');
     const topic   = meta.topic   || 'general';
     const date    = meta.date    || new Date().toISOString().slice(0, 10);
-    const slug    = meta.slug    || base;
+    const slug    = meta.slug;
 
     // Convert content to HTML
     const rawHtml = format === 'html' ? htmlToMarkdown(content) : content;
-    const postHtml = format === 'html' ? rawHtml : markdownToHtml(rawHtml);
+    const postHtml = markdownToHtml(rawHtml);
 
-    const post = { slug, title, topic, date, readTime: meta.readTime || '5 min read', excerpt };
+    const post = { slug, title, topic, date, readTime: meta.readTime || '5 min read', excerpt,
+      ...(meta.source === 'google-docs' ? { source: meta.source } : {}) };
 
     // Generate post page
     const postPageDir = join(postsDir, slug);
@@ -595,6 +606,16 @@ async function syncTechStatic() {
     console.log(`  ✓ tech/posts/${slug}/index.html`);
 
     postsMeta.push(post);
+  }
+
+  // Only remove pages previously generated from Docs, after a complete successful import.
+  const previousPath = join(techDir, 'posts.json');
+  const previous = existsSync(previousPath) ? JSON.parse(readFileSync(previousPath, 'utf8')).posts : [];
+  if (googleDocs.kinds.includes('tech')) {
+    for (const old of previous) {
+      if (old.source === 'google-docs' && /^gdoc-[\w-]+$/.test(old.slug) && !postsMeta.some(p => p.slug === old.slug))
+        rmSync(join(postsDir, old.slug), { recursive: true, force: true });
+    }
   }
 
   // Sort newest first

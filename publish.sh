@@ -2,6 +2,7 @@
 # Rebuild all generated files from cms/ sources, then stage changes.
 # Usage:
 #   ./publish.sh              — rebuild everything
+#   ./publish.sh --docs       — sync poems, Hindi writing, and tech posts from Docs
 #   ./publish.sh --mehfil     — rebuild only mehfil (playlist changes)
 #   ./publish.sh --syahi      — rebuild only syahi pieces
 #   ./publish.sh --galiyara — rebuild only Google Drive photos
@@ -21,6 +22,10 @@ fi
 MODE="${1:-all}"
 
 case "$MODE" in
+  --docs)
+    echo "▸ Syncing Google Docs writing…"
+    node cms/sync.mjs --only docs
+    ;;
   --galiyara)
     echo "▸ Syncing galiyara photos…"
     node cms/sync.mjs --only galiyara
@@ -37,9 +42,13 @@ case "$MODE" in
     echo "▸ Syncing tech posts…"
     node cms/sync.mjs --only tech
     ;;
-  all|*)
+  all)
     echo "▸ Syncing all content…"
     node cms/sync.mjs
+    ;;
+  *)
+    echo "Usage: ./publish.sh [--docs|--tech|--syahi|--galiyara|--mehfil]" >&2
+    exit 1
     ;;
 esac
 

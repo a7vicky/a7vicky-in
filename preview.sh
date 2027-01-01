@@ -6,7 +6,11 @@ DIST="$REPO_ROOT/.preview-dist"
 PORT="${PORT:-8080}"
 
 echo "▸ Syncing content from cms/..."
-cd "$REPO_ROOT" && node cms/sync.mjs || true
+cd "$REPO_ROOT"
+if [ -f .env ]; then
+  set -a; source .env; set +a
+fi
+node cms/sync.mjs
 
 echo "▸ Assembling public dist (excludes cms/, .github/, secrets)..."
 rm -rf "$DIST"

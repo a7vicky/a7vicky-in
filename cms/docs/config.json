@@ -1,0 +1,7 @@
+{
+  "folders": {
+    "poem": "https://drive.google.com/drive/folders/REPLACE_WITH_POEMS_FOLDER_ID",
+    "prose": "https://drive.google.com/drive/folders/REPLACE_WITH_HINDI_WRITING_FOLDER_ID",
+    "tech": "https://drive.google.com/drive/folders/REPLACE_WITH_TECH_POSTS_FOLDER_ID"
+  }
+}
