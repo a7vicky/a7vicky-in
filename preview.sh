@@ -32,6 +32,10 @@ cp "$SHYAHI_DIR/avatar.png"    "$DIST/syahi/avatar.png"
   # /galiyara
   mkdir -p "$DIST/galiyara"
   cp -r "$REPO_ROOT/galiyara/." "$DIST/galiyara/"
+
+  # /mehfil
+  mkdir -p "$DIST/mehfil"
+  cp -r "$REPO_ROOT/mehfil/." "$DIST/mehfil/"
 cp -r "$BLOG_DIR/out/."        "$DIST/tech/"
 
 echo "▸ Serving unified site at http://localhost:$PORT"

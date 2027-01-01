@@ -1,0 +1,58 @@
+{
+  "songs": [
+    {
+      "id": "CvFH_6DNRCY",
+      "title": "Tum Ho",
+      "artist": "Mohit Chauhan",
+      "album": "Rockstar",
+      "duration": "4:43",
+      "thumb": "https://img.youtube.com/vi/CvFH_6DNRCY/hqdefault.jpg",
+      "url": "https://music.youtube.com/watch?v=CvFH_6DNRCY"
+    },
+    {
+      "id": "g0A6_V0VEBA",
+      "title": "Sadda Haq",
+      "artist": "Mohit Chauhan",
+      "album": "Rockstar",
+      "duration": "5:07",
+      "thumb": "https://img.youtube.com/vi/g0A6_V0VEBA/hqdefault.jpg",
+      "url": "https://music.youtube.com/watch?v=g0A6_V0VEBA"
+    },
+    {
+      "id": "2pGgJeXkfgU",
+      "title": "Kun Faya Kun",
+      "artist": "A.R. Rahman, Javed Ali, Mohit Chauhan",
+      "album": "Rockstar",
+      "duration": "7:53",
+      "thumb": "https://img.youtube.com/vi/2pGgJeXkfgU/hqdefault.jpg",
+      "url": "https://music.youtube.com/watch?v=2pGgJeXkfgU"
+    },
+    {
+      "id": "6mPy0mPFi3c",
+      "title": "Ik Onkar",
+      "artist": "Harshdeep Kaur, Sadhana Sargam",
+      "album": "Rang De Basanti",
+      "duration": "5:24",
+      "thumb": "https://img.youtube.com/vi/6mPy0mPFi3c/hqdefault.jpg",
+      "url": "https://music.youtube.com/watch?v=6mPy0mPFi3c"
+    },
+    {
+      "id": "JBFe4MK2KFE",
+      "title": "Roobaroo",
+      "artist": "Naresh Kamath",
+      "album": "Rang De Basanti",
+      "duration": "4:38",
+      "thumb": "https://img.youtube.com/vi/JBFe4MK2KFE/hqdefault.jpg",
+      "url": "https://music.youtube.com/watch?v=JBFe4MK2KFE"
+    },
+    {
+      "id": "aLFQOhx3YVc",
+      "title": "Channa Mereya",
+      "artist": "Arijit Singh",
+      "album": "Ae Dil Hai Mushkil",
+      "duration": "4:50",
+      "thumb": "https://img.youtube.com/vi/aLFQOhx3YVc/hqdefault.jpg",
+      "url": "https://music.youtube.com/watch?v=aLFQOhx3YVc"
+    }
+  ]
+}

@@ -64,6 +64,8 @@
       --lit-glow:      rgba(217,119,6,0.12);
       --gal-accent:    #b06880;
       --gal-glow:      rgba(176,104,128,0.12);
+      --meh-accent:    #a05020;
+      --meh-glow:      rgba(160,80,32,0.10);
     }
 
     /* ── Reset ── */
@@ -165,6 +167,9 @@
 
     .nav-pill.gal  { color: var(--gal-accent); }
     .nav-pill.gal:hover  { background: var(--gal-glow); border-color: var(--gal-accent); opacity: 0.9; }
+
+    .nav-pill.meh  { color: var(--meh-accent); }
+    .nav-pill.meh:hover  { background: var(--meh-glow); border-color: var(--meh-accent); opacity: 0.9; }
 
     /* Toggle */
     .toggle-wrapper { display: flex; align-items: center; gap: 8px; }
@@ -369,7 +374,7 @@
     /* ── Portals ── */
     .portals {
       display: grid;
-      grid-template-columns: repeat(3,1fr);
+      grid-template-columns: repeat(2,1fr);
       gap: 20px;
       padding-bottom: clamp(80px, 12vw, 120px);
     }
@@ -404,6 +409,9 @@
 
     .portal.gal { --p-accent: var(--gal-accent); --p-glow: var(--gal-glow); }
     .portal.gal:hover { border-color: var(--gal-accent); box-shadow: var(--shadow-lg), 0 0 0 1px var(--gal-accent); }
+
+    .portal.meh { --p-accent: var(--meh-accent); --p-glow: var(--meh-glow); }
+    .portal.meh:hover { border-color: var(--meh-accent); box-shadow: var(--shadow-lg), 0 0 0 1px var(--meh-accent); }
 
     .portal-banner {
       height: 6px;
@@ -550,10 +558,7 @@
     .fade-up.visible { opacity: 1; transform: translateY(0); }
 
     /* ── Responsive ── */
-    @media (max-width: 860px) {
-      .portals { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 540px) {
+    @media (max-width: 520px) {
       .portals { grid-template-columns: 1fr; }
       .header-nav { display: none; }
       .footer-inner { flex-direction: column; align-items: flex-start; }
@@ -578,6 +583,7 @@
             <a href="/tech" class="nav-pill tech">/tech</a>
             <a href="/syahi" class="nav-pill lit">/syahi</a>
             <a href="/galiyara" class="nav-pill gal">/galiyara</a>
+            <a href="/mehfil" class="nav-pill meh">/mehfil</a>
           </nav>
           <div class="toggle-wrapper">
             <span class="toggle-label" id="toggle-label">day</span>
@@ -757,6 +763,34 @@
           </div>
         </a>
 
+        <!-- Mehfil portal -->
+        <a href="/mehfil" class="portal meh fade-up" style="transition-delay: 0.3s;" aria-label="Go to Mehfil music">
+          <div class="portal-banner"></div>
+          <div class="portal-body">
+            <div class="portal-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <p class="portal-path">/mehfil</p>
+            <h2 class="portal-title">मेहफ़िल</h2>
+            <p class="portal-desc">
+              चुनिंदा नग़मे। एक पुरानी महफ़िल की याद — YouTube Music से लाए, कैसेट पर सुने।
+            </p>
+            <div class="portal-tags">
+              <span class="portal-tag">Music</span>
+              <span class="portal-tag">YouTube</span>
+              <span class="portal-tag">नग़मे</span>
+            </div>
+            <span class="portal-cta">
+              Listen now
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+          </div>
+        </a>
+
       </div>
     </div><!-- /container -->
   </main>
@@ -770,6 +804,7 @@
           <a href="/tech" class="footer-link">/tech</a>
           <a href="/syahi" class="footer-link">/syahi</a>
           <a href="/galiyara" class="footer-link">/galiyara</a>
+          <a href="/mehfil" class="footer-link">/mehfil</a>
           <a href="https://github.com/a7vicky" class="footer-link" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
