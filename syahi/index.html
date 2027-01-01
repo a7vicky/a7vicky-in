@@ -86,6 +86,7 @@
     .card-date{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-3);letter-spacing:.06em;transition:color var(--t);}
     .card-read{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:500;color:var(--accent);letter-spacing:.08em;display:flex;align-items:center;gap:5px;transition:color var(--t),gap .2s;}
     .piece-card:hover .card-read{gap:9px;}
+    .pieces-empty{font-family:'Noto Serif Devanagari',serif!important;font-size:1rem!important;line-height:1.9;letter-spacing:0!important;color:var(--text-2)!important;}
     .pieces-loading{grid-column:1/-1;text-align:center;padding:48px 0;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-3);letter-spacing:.1em;}
 
     /* Single piece view */
@@ -284,6 +285,12 @@
       try{
         const res=await fetch('pieces.json');if(!res.ok)throw new Error();
         const data=await res.json();pieces=data.pieces||[];
+        if(!pieces.length){
+          loading.classList.add('pieces-empty');
+          loading.setAttribute('role','status');
+          loading.textContent='यहाँ जल्द ही अपनी रचनाएँ साझा करूँगा।';
+          return;
+        }
         loading.remove();
         pieces.forEach((p,i)=>grid.appendChild(renderCard(p,i)));
         const slug=location.hash.slice(1);if(slug)goPiece(slug);
