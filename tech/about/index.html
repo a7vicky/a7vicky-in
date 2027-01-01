@@ -131,6 +131,17 @@
 
     /* Responsive */
     @media(max-width:640px){.intro{grid-template-columns:1fr;}.blob-wrap{display:none;}.edu-grid{grid-template-columns:1fr;}}
+
+    /* Shared editorial treatment for the engineering section. */
+    :root{--text-3:#b0b7ab;--accent:#b3cdaa;--accent-h:#c8ddc1;--accent-glow:rgba(179,205,170,.1);--accent-surf:rgba(179,205,170,.07);--bg:#191e1b;--bg-2:#232b25;--bg-3:#2c382e;--surface:rgba(25,30,27,.96);--text:#eeefe7;--text-2:#b9c2b6;--grain-o:0}
+    [data-theme="light"]{--bg:#f8f7f3;--bg-2:#efeee7;--bg-3:#e8ece3;--surface:rgba(248,247,243,.96);--text:#252c28;--text-2:#586159;--text-3:#666d64;--accent:#375943;--accent-h:#294431;--accent-glow:rgba(55,89,67,.08);--accent-surf:rgba(55,89,67,.06);--grain-o:0}
+    a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+    .profile-bio,.author-bio{line-height:1.85}
+    .post-card{border-top:1px solid var(--border);border-radius:3px;padding:28px}
+    .post-card:hover{transform:translateY(-2px);box-shadow:none;border-color:var(--accent)}
+    .card-excerpt{line-height:1.8;-webkit-line-clamp:3}
+    .blob-wrap{display:none}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.fade-up{opacity:1;transform:none}}
   </style>
 </head>
 <body>
@@ -176,16 +187,15 @@
             <h1 class="author-name">Abhishek</h1>
             <p class="author-role">Senior Software Engineer @ Red Hat</p>
             <p class="author-bio">
-              10+ years of experience designing, operating, and scaling
-              <span class="bio-kw">cloud-native platforms</span> across enterprise environments.
-              Expertise spans <span class="bio-kw">Kubernetes</span>,
-              <span class="bio-kw">OpenShift</span>,
-              <span class="bio-kw">SRE</span>, Platform Engineering,
-              Observability, and Infrastructure Automation. Currently expanding into
-              <span class="bio-kw">Artificial Intelligence</span>,
-              <span class="bio-kw">Generative AI</span>, and
-              <span class="bio-kw">RAG</span> architecture. Pursuing
-              Post Graduate studies in AI from <span class="bio-kw">IIT Jodhpur</span>.
+              I’m a software engineer with over a decade of experience building and operating
+              <span class="bio-kw">cloud-native platforms</span>. At Red Hat, my work brings together
+              <span class="bio-kw">Kubernetes</span>, <span class="bio-kw">OpenShift</span>,
+              and site reliability engineering. I’m interested in the practical details:
+              understanding how systems behave, making them easier to observe, and automating repetitive work.
+              <br/><br/>
+              I’m also studying <span class="bio-kw">AI at IIT Jodhpur</span>, with an interest in
+              generative AI and retrieval-augmented generation. This site gives me a place to share
+              that learning alongside the writing I do outside work.
             </p>
             <div class="social-links">
               <a href="https://github.com/a7vicky" class="social-link" target="_blank" rel="noopener noreferrer">
@@ -223,7 +233,7 @@
         <!-- Timeline -->
         <div class="section">
           <span class="section-label">The Journey</span>
-          <p class="section-sub">A decade of building, breaking, and rebuilding systems.</p>
+          <p class="section-sub">The roles and teams that have shaped my work.</p>
           <div class="tl" id="timeline">
             <div class="tl-line"></div>
           </div>

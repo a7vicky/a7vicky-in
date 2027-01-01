@@ -2,11 +2,11 @@
   "posts": [
     {
       "slug": "my-sre-journey",
-      "title": "My Journey from Electronics Engineering to Site Reliability Engineering",
+      "title": "From electronics engineering to SRE",
       "topic": "personal",
       "date": "2025-09-13",
-      "readTime": "8 min read",
-      "excerpt": "From B.Tech in Electronics to Senior SRE — my transformation journey through cloud-native infrastructure, automation, and operational excellence."
+      "readTime": "4 min read",
+      "excerpt": "How my electronics background led me to software, cloud infrastructure, and site reliability engineering."
     }
   ]
 }

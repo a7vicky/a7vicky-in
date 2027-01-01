@@ -4,6 +4,7 @@
 #   ./publish.sh              — rebuild everything
 #   ./publish.sh --mehfil     — rebuild only mehfil (playlist changes)
 #   ./publish.sh --syahi      — rebuild only syahi pieces
+#   ./publish.sh --galiyara — rebuild only Google Drive photos
 #   ./publish.sh --tech       — rebuild only tech posts
 #
 # After running, review changes with: git diff
@@ -20,6 +21,10 @@ fi
 MODE="${1:-all}"
 
 case "$MODE" in
+  --galiyara)
+    echo "▸ Syncing galiyara photos…"
+    node cms/sync.mjs --only galiyara
+    ;;
   --mehfil)
     echo "▸ Syncing mehfil playlist…"
     node cms/sync.mjs --only mehfil

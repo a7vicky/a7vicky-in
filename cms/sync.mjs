@@ -495,6 +495,11 @@ function postPageHtml(post, contentHtml) {
     .footer-links{display:flex;gap:18px;}
     .footer-link{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-3);text-decoration:none;transition:color .2s;}
     .footer-link:hover{color:var(--accent);}
+    /* Shared editorial treatment for the engineering section. */
+    :root{--text-3:#b0b7ab;--accent:#b3cdaa;--accent-h:#c8ddc1;--accent-glow:rgba(179,205,170,.1);--accent-surf:rgba(179,205,170,.07);--bg:#191e1b;--bg-2:#232b25;--bg-3:#2c382e;--surface:rgba(25,30,27,.96);--text:#eeefe7;--text-2:#b9c2b6;--grain-o:0}
+    [data-theme="light"]{--bg:#f8f7f3;--bg-2:#efeee7;--bg-3:#e8ece3;--surface:rgba(248,247,243,.96);--text:#252c28;--text-2:#586159;--text-3:#666d64;--accent:#375943;--accent-h:#294431;--accent-glow:rgba(55,89,67,.08);--accent-surf:rgba(55,89,67,.06);--grain-o:0}
+    a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.fade-up{opacity:1;transform:none}}
   </style>
 </head>
 <body>

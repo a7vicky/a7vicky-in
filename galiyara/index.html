@@ -94,6 +94,8 @@
 
     .gallery-loading{grid-column:1/-1;text-align:center;padding:64px 0;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text-3);letter-spacing:.1em;}
 
+    .gallery-empty{font-family:'Noto Serif Devanagari',serif;font-size:1rem;line-height:1.9;letter-spacing:0;color:var(--text-2);border:1px solid var(--border);background:var(--bg-2);padding:64px 24px;}
+
     /* ── Single photo view (mirrors shyahi piece view) ── */
     .photo-view{padding-bottom:clamp(80px,12vw,120px);}
     .pv-top-nav{padding:clamp(28px,5vw,44px) 0 0;}
@@ -157,7 +159,7 @@
         <div class="avatar-ring"><div class="avatar-img-wrap"><img src="../avatar.png" alt="Abhishek" width="72" height="72"/></div></div>
         <p class="masthead-label">photos · तस्वीरें · गलियारा</p>
         <h1 class="masthead-title">गलियारा</h1>
-        <p class="masthead-sub">फ़्रेम में बंद वो लम्हे — जो गुज़र गए पर रहे।</p>
+        <p class="masthead-sub">कुछ जगहें, कुछ लोग, कुछ पल — जिन्हें याद रखना चाहता हूँ।</p>
         <div class="ornament-rule"><span>✦ ✦ ✦</span></div>
       </div></div>
       <section class="gallery-section" aria-label="तस्वीरें">
@@ -279,6 +281,12 @@
       try{
         const res=await fetch('photos.json');if(!res.ok)throw new Error();
         const data=await res.json();photos=data.photos||[];
+        if(!photos.length){
+          loading.classList.add('gallery-empty');
+          loading.setAttribute('role','status');
+          loading.textContent='यहाँ जल्द ही अपनी तस्वीरें साझा करूँगा।';
+          return;
+        }
         loading.remove();
         photos.forEach((p,i)=>grid.appendChild(renderCard(p,i)));
         const id=location.hash.slice(1);if(id){const i=photos.findIndex(p=>p.id===id);if(i>=0)goPhoto(i);}
