@@ -199,7 +199,10 @@ async function syncSyahi() {
 }
 
 
-// ── Sync Google Photos → galiyara/photos.json ─────────────────────────────
+// ── Sync Google Drive folder → galiyara/photos.json ──────────────────────
+// Mode 1 (public folder): set GOOGLE_API_KEY env var
+// Mode 2 (private folder): set GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET + GOOGLE_REFRESH_TOKEN
+// See cms/galiyara/setup-auth.mjs for setup instructions.
 
 async function syncGaliyara() {
   const configPath = join(__dir, 'galiyara', 'config.json');
@@ -209,59 +212,91 @@ async function syncGaliyara() {
   }
 
   const config = JSON.parse(readFileSync(configPath, 'utf8'));
-  if (!config.albumId || config.albumId.startsWith('REPLACE')) {
-    console.log('  no album ID in cms/galiyara/config.json — skipping');
+  if (!config.folderId || config.folderId.startsWith('REPLACE')) {
+    console.log('  no folderId in cms/galiyara/config.json — see cms/galiyara/setup-auth.mjs');
     return;
   }
 
+  const apiKey       = process.env.GOOGLE_API_KEY;
   const clientId     = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
 
-  if (!clientId || !clientSecret || !refreshToken) {
-    console.log('  missing GOOGLE_CLIENT_ID/SECRET/REFRESH_TOKEN — run cms/galiyara/setup-auth.mjs first');
+  let authHeader = {};
+
+  if (clientId && clientSecret && refreshToken) {
+    // Mode 2: OAuth
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: clientId, client_secret: clientSecret,
+        refresh_token: refreshToken, grant_type: 'refresh_token',
+      }),
+    });
+    const { access_token, error } = await tokenRes.json();
+    if (error) { console.error('  ✗ token error:', error); return; }
+    authHeader = { 'Authorization': `Bearer ${access_token}` };
+  } else if (apiKey) {
+    // Mode 1: API key (public folder)
+  } else {
+    console.log('  missing GOOGLE_API_KEY (or OAuth creds) — see cms/galiyara/setup-auth.mjs');
     return;
   }
 
-  // Exchange refresh token for access token
-  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: clientId, client_secret: clientSecret,
-      refresh_token: refreshToken, grant_type: 'refresh_token',
-    }),
-  });
-  const { access_token, error } = await tokenRes.json();
-  if (error) { console.error('  ✗ token error:', error); return; }
+  const folderId = config.folderId;
+  const orderBy  = config.orderBy || 'createdTime desc';
+  const maxPhotos = config.maxPhotos || 100;
 
-  // Fetch photos from album
+  const q      = `'${folderId}' in parents and mimeType contains 'image/' and trashed=false`;
+  const fields  = 'nextPageToken,files(id,name,description,createdTime,imageMediaMetadata)';
+  const keyParam = apiKey ? `&key=${encodeURIComponent(apiKey)}` : '';
+
   const photos = [];
   let pageToken = '';
+
   do {
-    const body = { albumId: config.albumId, pageSize: 100 };
-    if (pageToken) body.pageToken = pageToken;
-    const res = await fetch('https://photoslibrary.googleapis.com/v1/mediaItems:search', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${access_token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    const url = `https://www.googleapis.com/drive/v3/files`
+      + `?q=${encodeURIComponent(q)}`
+      + `&fields=${encodeURIComponent(fields)}`
+      + `&orderBy=${encodeURIComponent(orderBy)}`
+      + `&pageSize=100`
+      + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '')
+      + keyParam;
+
+    const res  = await fetch(url, { headers: authHeader });
     const data = await res.json();
-    for (const item of (data.mediaItems || [])) {
-      if (!item.mimeType?.startsWith('image/')) continue;
-      const override = config.captions?.[item.id] || {};
+
+    if (data.error) {
+      console.error('  ✗ Drive API error:', data.error.message);
+      if (data.error.status === 'UNAUTHENTICATED' || data.error.code === 401)
+        console.error('  → Make sure the folder is shared "Anyone with the link can view" (Mode 1),\n    or provide OAuth credentials (Mode 2).');
+      return;
+    }
+
+    for (const file of (data.files || [])) {
+      const override = config.captions?.[file.id] || {};
+      // caption: manual override > Drive file description > filename without extension
+      const caption = override.text
+        || (file.description && file.description.trim())
+        || file.name.replace(/\.[^.]+$/, '');
+      // date: manual override > Drive createdTime (YYYY-MM)
+      const date = override.date
+        || (file.createdTime ? new Date(file.createdTime).toLocaleDateString('en-US', { year:'numeric', month:'short' }) : '');
+
       photos.push({
-        id:      item.id,
-        url:     item.baseUrl + '=w2048',
-        thumb:   item.baseUrl + '=w700',
-        caption: override.text || '',
-        date:    override.date || item.mediaMetadata?.creationTime?.slice(0, 7) || '',
-        w:       +(item.mediaMetadata?.width  || 0),
-        h:       +(item.mediaMetadata?.height || 0),
+        id:      file.id,
+        url:     `https://drive.google.com/thumbnail?id=${file.id}&sz=w2000`,
+        thumb:   `https://drive.google.com/thumbnail?id=${file.id}&sz=w700`,
+        caption,
+        date,
+        w: +(file.imageMediaMetadata?.width  || 0),
+        h: +(file.imageMediaMetadata?.height || 0),
       });
     }
+
     pageToken = data.nextPageToken || '';
-  } while (pageToken && photos.length < (config.maxPhotos || 100));
+  } while (pageToken && photos.length < maxPhotos);
 
   const dest = join(root, 'galiyara', 'photos.json');
   writeFileSync(dest, JSON.stringify({ photos }, null, 2));

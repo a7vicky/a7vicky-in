@@ -1,9 +1,12 @@
 {
-  "_setup": "Run  node cms/galiyara/setup-auth.mjs  once to get credentials, then set env vars.",
-  "albumId": "REPLACE_WITH_GOOGLE_PHOTOS_ALBUM_ID",
+  "_setup": "See cms/galiyara/setup-auth.mjs for step-by-step instructions.",
+  "_modes": "Mode 1 (easy): public folder + GOOGLE_API_KEY env var. Mode 2 (private): GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET + GOOGLE_REFRESH_TOKEN.",
+  "folderId": "REPLACE_WITH_DRIVE_FOLDER_ID",
   "maxPhotos": 100,
+  "orderBy": "createdTime desc",
   "captions": {
-    "PHOTO_ID_EXAMPLE": {
+    "_note": "Optional: override caption/date per file. Key = Drive file ID.",
+    "FILE_ID_EXAMPLE": {
       "text": "फ़्रेम में बंद लम्हा",
       "date": "Jan 2025"
     }
