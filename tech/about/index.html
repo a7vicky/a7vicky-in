@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About — Abhishek · @a7vicky/tech</title>
+  <meta name="description" content="Senior Software Engineer at Red Hat. 10+ years in Kubernetes, SRE, Platform Engineering, and AI."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#fafaf9;--bg-2:#f5f5f4;--bg-3:#e7e5e4;
+      --surface:rgba(255,255,255,0.75);
+      --text:#1c1917;--text-2:#57534e;--text-3:#a8a29e;
+      --border:rgba(0,0,0,0.06);--border-s:rgba(0,0,0,0.1);
+      --accent:#6366f1;--accent-h:#4f46e5;
+      --accent-glow:rgba(99,102,241,0.12);--accent-surf:rgba(99,102,241,0.07);
+      --shadow-sm:0 1px 3px rgba(0,0,0,0.05);--shadow-md:0 4px 16px rgba(0,0,0,0.07);
+      --grain-o:0.04;--t:0.3s ease;
+    }
+    [data-theme="dark"]{
+      --bg:#1c1917;--bg-2:#292524;--bg-3:#3a3633;
+      --surface:rgba(28,25,23,0.85);
+      --text:#fafaf9;--text-2:#a8a29e;--text-3:#57534e;
+      --border:rgba(255,255,255,0.07);--border-s:rgba(255,255,255,0.12);
+      --accent:#818cf8;--accent-h:#6366f1;
+      --accent-glow:rgba(129,140,248,0.14);--accent-surf:rgba(129,140,248,0.08);
+      --shadow-sm:0 1px 3px rgba(0,0,0,0.3);--shadow-md:0 4px 16px rgba(0,0,0,0.3);
+      --grain-o:0.06;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--t),color var(--t);}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:var(--grain-o);transition:opacity var(--t);}
+
+    .container{max-width:900px;margin:0 auto;padding:0 24px;}
+
+    /* ── Header ── */
+    .header{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);background:var(--surface);border-bottom:1px solid var(--border);transition:background var(--t),border-color var(--t);}
+    .header-inner{display:flex;align-items:center;justify-content:space-between;height:60px;}
+    .header-left{display:flex;align-items:center;gap:14px;}
+    .brand-home{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;color:var(--text-3);text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid var(--border-s);background:var(--bg-2);transition:color .2s,border-color .2s;}
+    .brand-home:hover{color:var(--accent);border-color:var(--accent);}
+    .toggle-wrap{display:flex;align-items:center;gap:7px;}
+    .toggle-lbl{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text-3);user-select:none;letter-spacing:.06em;transition:color var(--t);}
+    .toggle-btn{width:36px;height:36px;border:none;background:none;cursor:pointer;perspective:140px;padding:0;display:flex;align-items:center;justify-content:center;}
+    .toggle-card{width:28px;height:28px;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);border-radius:6px;}
+    .toggle-btn.flipped .toggle-card{transform:rotateY(180deg);}
+    .toggle-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--bg-2);border:1px solid var(--border-s);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:background var(--t),border-color var(--t);}
+    .toggle-face svg{width:13px;height:13px;color:var(--text-2);}
+    .toggle-back{transform:rotateY(180deg);}
+
+    /* ── Page layout ── */
+    .about-page{padding:clamp(40px,7vw,64px) 0 clamp(80px,12vw,120px);}
+
+    /* ── Back nav ── */
+    .page-nav{margin-bottom:40px;}
+    .back-link{display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;color:var(--text-3);text-decoration:none;padding:5px 12px;border-radius:999px;border:1px solid var(--border-s);background:var(--bg-2);transition:color .2s,border-color .2s;}
+    .back-link:hover{color:var(--accent);border-color:var(--accent);}
+
+    /* ── Intro ── */
+    .intro{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:start;margin-bottom:clamp(48px,8vw,72px);}
+
+    .avatar-wrap{width:108px;height:108px;border-radius:50%;padding:3px;background:conic-gradient(var(--accent) 0deg 180deg,#10b981 180deg 360deg);margin:0 0 24px;box-shadow:0 0 0 4px var(--bg),var(--shadow-md);transition:box-shadow var(--t),background var(--t);}
+    .avatar{width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid var(--bg);transition:border-color var(--t);}
+    .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+
+    .author-name{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:700;letter-spacing:-.025em;color:var(--text);margin-bottom:6px;transition:color var(--t);}
+    .author-role{font-size:.9rem;color:var(--accent);font-weight:500;letter-spacing:.01em;margin-bottom:18px;}
+    .author-bio{font-size:clamp(.9rem,1.8vw,1rem);color:var(--text-2);line-height:1.75;max-width:520px;margin-bottom:24px;transition:color var(--t);}
+    .bio-kw{color:var(--accent);font-weight:500;}
+
+    .social-links{display:flex;flex-wrap:wrap;gap:10px;}
+    .social-link{display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;color:var(--text-2);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--border-s);background:var(--bg-2);transition:color .2s,border-color .2s,transform .2s;}
+    .social-link:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px);}
+    .social-link svg{width:14px;height:14px;flex-shrink:0;}
+
+    /* Blob visual */
+    .blob-wrap{width:200px;height:200px;position:relative;flex-shrink:0;}
+    .blob{position:absolute;border-radius:60% 40% 30% 70% / 60% 30% 70% 40%;opacity:.15;}
+    .blob-1{inset:0;background:var(--accent);animation:blob1 8s ease-in-out infinite;}
+    .blob-2{inset:10%;background:#10b981;animation:blob2 10s ease-in-out infinite;}
+    .blob-3{inset:20%;background:#a855f7;animation:blob3 12s ease-in-out infinite;}
+    @keyframes blob1{0%,100%{border-radius:60% 40% 30% 70%/60% 30% 70% 40%}50%{border-radius:30% 60% 70% 40%/50% 60% 30% 60%}}
+    @keyframes blob2{0%,100%{border-radius:40% 60% 60% 40%/60% 30% 70% 40%}50%{border-radius:60% 40% 30% 70%/40% 70% 30% 60%}}
+    @keyframes blob3{0%,100%{border-radius:50% 50% 30% 70%/50% 70% 30% 50%}50%{border-radius:30% 70% 60% 40%/70% 30% 60% 40%}}
+
+    /* ── Section labels ── */
+    .section{margin-bottom:clamp(48px,8vw,72px);}
+    .section-label{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;display:block;transition:color var(--t);}
+    .section-title{font-size:1.1rem;font-weight:600;color:var(--text);margin-bottom:8px;transition:color var(--t);}
+    .section-sub{font-size:.82rem;color:var(--text-3);margin-bottom:24px;transition:color var(--t);}
+
+    /* ── Skills ── */
+    .skills-list{display:flex;flex-direction:column;gap:20px;}
+    .skill-group-label{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-bottom:10px;}
+    .skill-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+    .skill-nodes{display:flex;flex-wrap:wrap;gap:8px;}
+    .skill-node{font-size:.82rem;font-weight:500;padding:5px 12px;border-radius:999px;border:1px solid;cursor:pointer;background:var(--bg-2);transition:background .2s,transform .15s;text-align:left;}
+    .skill-node:hover{transform:scale(1.04);}
+    .skill-node.open{border-radius:8px;padding:8px 12px;width:100%;}
+    .skill-desc{font-size:.78rem;color:var(--text-3);margin-top:5px;line-height:1.5;transition:color var(--t);}
+
+    /* ── Timeline ── */
+    .tl{position:relative;padding-left:32px;}
+    .tl-line{position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--border-s);transition:background var(--t);}
+    .tl-entry{position:relative;padding-bottom:32px;opacity:0;transform:translateX(-12px);transition:opacity .5s ease,transform .5s ease;}
+    .tl-entry.visible{opacity:1;transform:translateX(0);}
+    .tl-dot{position:absolute;left:-29px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);transition:background var(--t),border-color var(--t);}
+    .tl-year{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.1em;color:var(--accent);margin-bottom:4px;display:block;transition:color var(--t);}
+    .tl-title{font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:2px;transition:color var(--t);}
+    .tl-company{font-size:.8rem;color:var(--text-3);margin-bottom:6px;display:block;font-family:'JetBrains Mono',monospace;letter-spacing:.03em;transition:color var(--t);}
+    .tl-desc{font-size:.84rem;color:var(--text-2);line-height:1.6;transition:color var(--t);}
+
+    /* ── Education ── */
+    .edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .edu-card{padding:20px;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;transition:background var(--t),border-color var(--t),transform .2s;}
+    .edu-card:hover{transform:scale(1.02);}
+    .edu-degree{font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:8px;line-height:1.4;transition:color var(--t);}
+    .edu-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;}
+    .edu-school{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent);letter-spacing:.04em;transition:color var(--t);}
+    .edu-year{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text-3);transition:color var(--t);}
+
+    /* ── Footer ── */
+    .footer{border-top:1px solid var(--border);padding:28px 0;transition:border-color var(--t);}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+    .footer-txt{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-3);transition:color var(--t);}
+    .footer-links{display:flex;gap:18px;}
+    .footer-link{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-3);text-decoration:none;transition:color .2s;}
+    .footer-link:hover{color:var(--accent);}
+
+    /* Responsive */
+    @media(max-width:640px){.intro{grid-template-columns:1fr;}.blob-wrap{display:none;}.edu-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container"><div class="header-inner">
+      <div class="header-left">
+        <a href="https://a7vicky.in" class="brand-home">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          a7vicky.in
+        </a>
+      </div>
+      <div class="toggle-wrap">
+        <span class="toggle-lbl" id="tlbl">day</span>
+        <button class="toggle-btn" id="toggle-btn" aria-label="Toggle theme">
+          <div class="toggle-card">
+            <div class="toggle-face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
+            <div class="toggle-face toggle-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+          </div>
+        </button>
+      </div>
+    </div></div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="about-page">
+
+        <!-- Back nav -->
+        <div class="page-nav">
+          <a href="/tech/" class="back-link">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Posts
+          </a>
+        </div>
+
+        <!-- Intro -->
+        <div class="intro">
+          <div>
+            <div class="avatar-wrap">
+              <div class="avatar">
+                <img src="../../avatar.png" alt="Abhishek"/>
+              </div>
+            </div>
+            <h1 class="author-name">Abhishek</h1>
+            <p class="author-role">Senior Software Engineer @ Red Hat</p>
+            <p class="author-bio">
+              10+ years of experience designing, operating, and scaling
+              <span class="bio-kw">cloud-native platforms</span> across enterprise environments.
+              Expertise spans <span class="bio-kw">Kubernetes</span>,
+              <span class="bio-kw">OpenShift</span>,
+              <span class="bio-kw">SRE</span>, Platform Engineering,
+              Observability, and Infrastructure Automation. Currently expanding into
+              <span class="bio-kw">Artificial Intelligence</span>,
+              <span class="bio-kw">Generative AI</span>, and
+              <span class="bio-kw">RAG</span> architecture. Pursuing
+              Post Graduate studies in AI from <span class="bio-kw">IIT Jodhpur</span>.
+            </p>
+            <div class="social-links">
+              <a href="https://github.com/a7vicky" class="social-link" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                GitHub
+              </a>
+              <a href="https://twitter.com/vicky18dec" class="social-link" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                Twitter
+              </a>
+              <a href="https://linkedin.com/in/a7vicky" class="social-link" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                LinkedIn
+              </a>
+              <a href="mailto:abhishekvicky18dec@gmail.com" class="social-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                Email
+              </a>
+            </div>
+          </div>
+          <div class="blob-wrap" aria-hidden="true">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+            <div class="blob blob-3"></div>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="section">
+          <span class="section-label">Skills &amp; Expertise</span>
+          <p class="section-sub">Click any skill to learn more.</p>
+          <div class="skills-list" id="skills-list"></div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="section">
+          <span class="section-label">The Journey</span>
+          <p class="section-sub">A decade of building, breaking, and rebuilding systems.</p>
+          <div class="tl" id="timeline">
+            <div class="tl-line"></div>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="section">
+          <span class="section-label">Education</span>
+          <div class="edu-grid">
+            <div class="edu-card">
+              <div class="edu-degree">Post Graduate, Artificial Intelligence</div>
+              <div class="edu-meta">
+                <span class="edu-school">IIT Jodhpur</span>
+                <span class="edu-year">2025</span>
+              </div>
+            </div>
+            <div class="edu-card">
+              <div class="edu-degree">B.Tech, Electronics &amp; Communications</div>
+              <div class="edu-meta">
+                <span class="edu-school">DIT University</span>
+                <span class="edu-year">2011 – 2015</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container"><div class="footer-inner">
+      <p class="footer-txt">&copy; 2027 Abhishek · @a7vicky</p>
+      <div class="footer-links">
+        <a href="/tech/" class="footer-link">/tech</a>
+        <a href="https://a7vicky.in" class="footer-link">a7vicky.in</a>
+      </div>
+    </div></div>
+  </footer>
+
+  <script>
+    // Theme toggle
+    const html=document.documentElement,tbtn=document.getElementById('toggle-btn'),tlbl=document.getElementById('tlbl');
+    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tlbl.textContent=dark?'night':'day';tbtn.classList.toggle('flipped',dark);localStorage.setItem('tech-theme',dark?'dark':'light');}
+    const saved=localStorage.getItem('tech-theme');
+    applyTheme(saved?saved==='dark':window.matchMedia('(prefers-color-scheme:dark)').matches);
+    tbtn.addEventListener('click',()=>{const dark=html.getAttribute('data-theme')==='dark';applyTheme(!dark);});
+
+    // Skills data
+    const SKILLS = [
+      { label:'Infrastructure', color:'#6366f1', skills:[
+        {name:'Kubernetes',desc:'Container orchestration for large-scale distributed systems.'},
+        {name:'OpenShift',desc:'Enterprise Kubernetes platform — 8+ years of hands-on expertise.'},
+        {name:'Docker',desc:'Containerization and image lifecycle management.'},
+        {name:'AWS',desc:'EKS, EC2, S3, CloudFormation, and cost optimization.'},
+        {name:'GCP',desc:'GKE, BigQuery, Cloud Build.'},
+      ]},
+      { label:'Languages', color:'#10b981', skills:[
+        {name:'Go',desc:'Kubernetes operators, high-performance tooling, and CLIs.'},
+        {name:'Python',desc:'Automation frameworks, AI/ML pipelines, and data analysis.'},
+        {name:'Bash',desc:'System administration, glue scripts, and CI pipelines.'},
+      ]},
+      { label:'Observability', color:'#f59e0b', skills:[
+        {name:'Prometheus',desc:'Metrics collection, alerting, and PromQL queries.'},
+        {name:'Grafana',desc:'Dashboard creation and visualization for platform health.'},
+        {name:'Loki',desc:'Log aggregation and querying at scale.'},
+        {name:'OpenTelemetry',desc:'Distributed tracing and observability instrumentation.'},
+      ]},
+      { label:'Practices', color:'#8b5cf6', skills:[
+        {name:'SRE',desc:'SLIs, SLOs, error budgets, incident response, and toil reduction.'},
+        {name:'CI/CD',desc:'Jenkins, GitLab CI, and automated delivery pipelines.'},
+        {name:'GitOps',desc:'Declarative infrastructure and ArgoCD workflows.'},
+        {name:'Platform Eng',desc:'Building internal developer platforms and self-service tooling.'},
+      ]},
+      { label:'AI / ML', color:'#ec4899', skills:[
+        {name:'Generative AI',desc:'Building production-grade AI systems with LLMs.'},
+        {name:'RAG',desc:'Retrieval-augmented generation with vector databases.'},
+        {name:'LLMOps',desc:'Operationalizing LLM deployments at scale.'},
+      ]},
+    ];
+
+    const sl=document.getElementById('skills-list');
+    let openKey=null;
+    SKILLS.forEach(group=>{
+      const wrap=document.createElement('div');
+      const lbl=document.createElement('div');lbl.className='skill-group-label';
+      const dot=document.createElement('span');dot.className='skill-dot';dot.style.background=group.color;
+      const ltxt=document.createElement('span');ltxt.textContent=group.label;ltxt.style.color=group.color;
+      lbl.appendChild(dot);lbl.appendChild(ltxt);
+      const nodes=document.createElement('div');nodes.className='skill-nodes';
+      group.skills.forEach(skill=>{
+        const key=group.label+'-'+skill.name;
+        const btn=document.createElement('button');btn.className='skill-node';
+        btn.style.color=group.color;btn.style.borderColor=group.color+'44';
+        const nameEl=document.createElement('span');nameEl.textContent=skill.name;
+        btn.appendChild(nameEl);
+        btn.addEventListener('click',()=>{
+          if(openKey===key){openKey=null;}else{openKey=key;}
+          // Re-render all
+          sl.querySelectorAll('.skill-node').forEach(b=>{
+            const k=b.dataset.key;
+            const isOpen=k===openKey;
+            b.classList.toggle('open',isOpen);
+            let desc=b.querySelector('.skill-desc');
+            if(isOpen&&!desc){desc=document.createElement('p');desc.className='skill-desc';desc.textContent=b.dataset.desc;b.appendChild(desc);}
+            else if(!isOpen&&desc){desc.remove();}
+          });
+        });
+        btn.dataset.key=key;btn.dataset.desc=skill.desc;
+        nodes.appendChild(btn);
+      });
+      wrap.appendChild(lbl);wrap.appendChild(nodes);
+      sl.appendChild(wrap);
+    });
+
+    // Timeline
+    const TIMELINE=[
+      {year:'2026',title:'Senior Software Engineer',company:'Red Hat',desc:'Leading software engineering at the intersection of AI, platform engineering, and cloud-native systems.'},
+      {year:'2022',title:'Senior Site Reliability Engineer',company:'Red Hat',desc:'Architected Kubernetes Operators, led incident response, built observability with Prometheus, Grafana, and Loki.'},
+      {year:'2021',title:'Site Reliability Engineer',company:'Red Hat',desc:'Managed large-scale OpenShift environments for enterprise customers. Built automation with Python, Go, and Bash.'},
+      {year:'2019',title:'Technical Support Engineer',company:'Red Hat',desc:'Diagnosed complex container, networking, and platform issues. Created troubleshooting guides.'},
+      {year:'2018',title:'Associate Technical Support',company:'Red Hat',desc:'Technical advisor for enterprise OpenShift workloads. Root cause analysis and platform optimization.'},
+      {year:'2015',title:'DevOps Engineer',company:'Cognizant',desc:'CI/CD pipelines with Jenkins and GitLab. Monitoring with Prometheus and Graylog. Linux administration.'},
+    ];
+
+    const tl=document.getElementById('timeline');
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});
+    },{threshold:.1,rootMargin:'0px 0px -30px 0px'});
+
+    TIMELINE.forEach((item,i)=>{
+      const entry=document.createElement('div');entry.className='tl-entry';entry.style.transitionDelay=`${i*80}ms`;
+      const dot=document.createElement('div');dot.className='tl-dot';
+      const year=document.createElement('span');year.className='tl-year';year.style.fontFamily="'JetBrains Mono',monospace";year.textContent=item.year;
+      const title=document.createElement('div');title.className='tl-title';title.textContent=item.title;
+      const company=document.createElement('span');company.className='tl-company';company.textContent=item.company;
+      const desc=document.createElement('p');desc.className='tl-desc';desc.textContent=item.desc;
+      entry.appendChild(dot);entry.appendChild(year);entry.appendChild(title);entry.appendChild(company);entry.appendChild(desc);
+      tl.appendChild(entry);
+      observer.observe(entry);
+    });
+  </script>
+</body>
+</html>
