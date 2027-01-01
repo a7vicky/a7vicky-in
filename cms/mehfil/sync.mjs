@@ -65,18 +65,33 @@ const toFetch = apiKey
 
 const ytMeta = await fetchYtMetadata(toFetch);
 
-const songs = playlist.songs.map(s => {
-  const meta = ytMeta[s.id] || {};
-  return {
-    id:       s.id,
-    title:    s.title    || meta.title    || s.id,
-    artist:   s.artist   || meta.artist   || '',
-    album:    s.album    || meta.album    || '',
-    duration: s.duration || meta.duration || '',
-    thumb:    `https://img.youtube.com/vi/${s.id}/hqdefault.jpg`,
-    url:      `https://music.youtube.com/watch?v=${s.id}`,
-  };
-});
+// Validate: YouTube video ID is always exactly 11 alphanumeric/-/_ chars
+const YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+// Strip any HTML/markup characters from text fields before writing to JSON
+function sanitizeText(s) {
+  return String(s || '').replace(/[<>"'&]/g, '').trim().slice(0, 300);
+}
+
+const songs = playlist.songs
+  .filter(s => {
+    if (!YT_ID_RE.test(s.id)) {
+      console.warn(`  ⚠ skipping invalid video ID: ${s.id}`);
+      return false;
+    }
+    return true;
+  })
+  .map(s => {
+    const meta = ytMeta[s.id] || {};
+    return {
+      id:       s.id,   // already validated above
+      title:    sanitizeText(s.title    || meta.title    || s.id),
+      artist:   sanitizeText(s.artist   || meta.artist   || ''),
+      album:    sanitizeText(s.album    || meta.album    || ''),
+      duration: sanitizeText(s.duration || meta.duration || ''),
+      thumb:    `https://img.youtube.com/vi/${s.id}/hqdefault.jpg`,
+      url:      `https://music.youtube.com/watch?v=${s.id}`,
+    };
+  });
 
 writeFileSync(join(mehfilDir, 'songs.json'), JSON.stringify({ songs }, null, 2));
 console.log(`  ✓ mehfil/songs.json (${songs.length} songs)`);

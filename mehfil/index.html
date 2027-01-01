@@ -367,12 +367,12 @@
       // Cassette animation
       cassette.classList.add('playing');
 
-      // Now playing info
-      nowPlaying.innerHTML=`
-        <p class="np-label">अभी बज रहा है</p>
-        <p class="np-title">${s.title}</p>
-        <p class="np-artist">${s.artist}</p>
-      `;
+      // Now playing info — DOM construction, no innerHTML with user data
+      nowPlaying.textContent='';
+      const npLbl=document.createElement('p');npLbl.className='np-label';npLbl.textContent='अभी बज रहा है';
+      const npTtl=document.createElement('p');npTtl.className='np-title';npTtl.textContent=s.title;
+      const npArt=document.createElement('p');npArt.className='np-artist';npArt.textContent=s.artist;
+      nowPlaying.appendChild(npLbl);nowPlaying.appendChild(npTtl);nowPlaying.appendChild(npArt);
 
       // YouTube embed
       ytPlayer.src=`https://www.youtube.com/embed/${s.id}?autoplay=1&rel=0`;
@@ -398,19 +398,49 @@
         row.className='song-row';
         row.setAttribute('role','button');
         row.setAttribute('tabindex','0');
-        row.setAttribute('aria-label',`${s.title} — ${s.artist}`);
-        row.innerHTML=`
-          <span class="song-num">${i+1}</span>
-          <img class="song-thumb" src="${s.thumb}" alt="${s.title}" loading="lazy"/>
-          <div class="song-meta">
-            <div class="song-title">${s.title}</div>
-            <div class="song-artist">${s.artist}${s.album?' · '+s.album:''}</div>
-          </div>
-          <span class="song-dur">${s.duration||''}</span>
-          <div class="song-play-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
-          </div>
-        `;
+        // textContent for all user-data labels — no innerHTML
+        row.setAttribute('aria-label', `${s.title} — ${s.artist}`);
+
+        const num=document.createElement('span');
+        num.className='song-num';
+        num.textContent=String(i+1);
+
+        const img=document.createElement('img');
+        img.className='song-thumb';
+        img.setAttribute('src', s.thumb);      // thumb is a youtube.com URL; validated in sync.mjs
+        img.setAttribute('alt', s.title);      // setAttribute keeps it as attribute text, not HTML
+        img.setAttribute('loading','lazy');
+
+        const meta=document.createElement('div');
+        meta.className='song-meta';
+
+        const titleEl=document.createElement('div');
+        titleEl.className='song-title';
+        titleEl.textContent=s.title;           // safe — no HTML injection
+
+        const artistEl=document.createElement('div');
+        artistEl.className='song-artist';
+        artistEl.textContent=s.artist+(s.album?' · '+s.album:'');  // safe
+
+        meta.appendChild(titleEl);
+        meta.appendChild(artistEl);
+
+        const dur=document.createElement('span');
+        dur.className='song-dur';
+        dur.textContent=s.duration||'';
+
+        // Static play icon SVG — no user data inside
+        const iconWrap=document.createElement('div');
+        iconWrap.className='song-play-icon';
+        iconWrap.setAttribute('aria-hidden','true');
+        iconWrap.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>';
+
+        row.appendChild(num);
+        row.appendChild(img);
+        row.appendChild(meta);
+        row.appendChild(dur);
+        row.appendChild(iconWrap);
+
         row.addEventListener('click',()=>playSong(i));
         row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')playSong(i);});
         list.appendChild(row);
