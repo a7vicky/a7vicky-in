@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi" data-theme="dark">
+<html lang="hi" data-theme="light">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -19,8 +19,8 @@
       --t:0.35s ease;--grain-o:0.06;
     }
     [data-theme="light"]{
-      --bg:#faf0f4;--bg-2:#f2e0e8;--bg-3:#e8ccd6;
-      --surface:rgba(250,240,244,0.96);
+      --bg:#fdf5ee;--bg-2:#f5e4d2;--bg-3:#eacdb8;
+      --surface:rgba(253,245,238,0.96);
       --text:#1a0810;--text-2:#5a2c3c;--text-3:#9a6878;
       --border:rgba(26,8,16,0.1);--border-warm:rgba(140,60,80,0.25);
       --accent:#8c3c50;--accent-glow:rgba(140,60,80,0.1);
@@ -45,7 +45,6 @@
     .brand-home:hover{color:var(--accent);border-color:var(--accent);background:var(--bg-3);}
     .header-title{font-family:'Noto Serif Devanagari',serif;font-size:1rem;font-weight:600;color:var(--text-2);transition:color var(--t);}
     .toggle-wrap{display:flex;align-items:center;gap:8px;}
-    .toggle-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text-3);transition:color var(--t);user-select:none;letter-spacing:.08em;}
     .toggle-btn{width:36px;height:36px;border:none;background:none;cursor:pointer;perspective:140px;padding:0;display:flex;align-items:center;justify-content:center;}
     .toggle-card{width:28px;height:28px;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);border-radius:3px;}
     .toggle-btn.flipped .toggle-card{transform:rotateY(180deg);}
@@ -141,7 +140,6 @@
         <span class="header-title">गलियारा</span>
       </div>
       <div class="toggle-wrap">
-        <span class="toggle-lbl" id="tlbl">raat</span>
         <button class="toggle-btn" id="toggle-btn" aria-label="दिन/रात बदलें">
           <div class="toggle-card">
             <div class="toggle-face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
@@ -210,10 +208,10 @@
 
   <script>
     // Theme
-    const html=document.documentElement,tbtn=document.getElementById('toggle-btn'),tlbl=document.getElementById('tlbl');
-    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tlbl.textContent=dark?'raat':'din';tbtn.classList.toggle('flipped',dark);localStorage.setItem('galiyara-theme',dark?'dark':'light');}
+    const html=document.documentElement,tbtn=document.getElementById('toggle-btn');
+    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tbtn.classList.toggle('flipped',dark);localStorage.setItem('galiyara-theme',dark?'dark':'light');}
     const saved=localStorage.getItem('galiyara-theme');
-    applyTheme(saved?saved==='dark':true);
+    applyTheme(saved?saved==='dark':false);
     tbtn.addEventListener('click',()=>{const dark=html.getAttribute('data-theme')==='dark';document.body.classList.add('flutter');document.body.addEventListener('animationend',()=>document.body.classList.remove('flutter'),{once:true});applyTheme(!dark);});
 
     // State & routing

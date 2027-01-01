@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi" data-theme="dark">
+<html lang="hi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -49,7 +49,6 @@
 
     /* Toggle */
     .toggle-wrap{display:flex;align-items:center;gap:8px;}
-    .toggle-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text-3);transition:color var(--t);user-select:none;letter-spacing:.08em;}
     .toggle-btn{width:36px;height:36px;border:none;background:none;cursor:pointer;perspective:140px;padding:0;display:flex;align-items:center;justify-content:center;}
     .toggle-card{width:28px;height:28px;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);border-radius:var(--radius);}
     .toggle-btn.flipped .toggle-card{transform:rotateY(180deg);}
@@ -142,7 +141,6 @@
         <span class="header-title">स्याही</span>
       </div>
       <div class="toggle-wrap">
-        <span class="toggle-lbl" id="tlbl">raat</span>
         <button class="toggle-btn" id="toggle-btn" aria-label="दिन/रात बदलें">
           <div class="toggle-card">
             <div class="toggle-face">
@@ -214,10 +212,10 @@
 
   <script>
     // Theme
-    const html=document.documentElement,tbtn=document.getElementById('toggle-btn'),tlbl=document.getElementById('tlbl');
-    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tlbl.textContent=dark?'raat':'din';tbtn.classList.toggle('flipped',dark);localStorage.setItem('shyahi-theme',dark?'dark':'light');}
+    const html=document.documentElement,tbtn=document.getElementById('toggle-btn');
+    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tbtn.classList.toggle('flipped',dark);localStorage.setItem('shyahi-theme',dark?'dark':'light');}
     const saved=localStorage.getItem('shyahi-theme');
-    applyTheme(saved?saved==='dark':true);
+    applyTheme(saved?saved==='dark':false);
     tbtn.addEventListener('click',()=>{const dark=html.getAttribute('data-theme')==='dark';document.body.classList.add('flutter');document.body.addEventListener('animationend',()=>document.body.classList.remove('flutter'),{once:true});applyTheme(!dark);});
 
     // State & routing

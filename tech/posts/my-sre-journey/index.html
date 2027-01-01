@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -21,7 +21,6 @@
     .brand-home{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;color:var(--text-3);text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid var(--border-s);background:var(--bg-2);transition:color .2s,border-color .2s;}
     .brand-home:hover{color:var(--accent);border-color:var(--accent);}
     .toggle-wrap{display:flex;align-items:center;gap:7px;}
-    .toggle-lbl{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text-3);user-select:none;letter-spacing:.06em;transition:color var(--t);}
     .toggle-btn{width:36px;height:36px;border:none;background:none;cursor:pointer;perspective:140px;padding:0;display:flex;align-items:center;justify-content:center;}
     .toggle-card{width:28px;height:28px;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);border-radius:6px;}
     .toggle-btn.flipped .toggle-card{transform:rotateY(180deg);}
@@ -67,7 +66,6 @@
     <div class="container"><div class="header-inner">
       <a href="https://a7vicky.in" class="brand-home"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>a7vicky.in</a>
       <div class="toggle-wrap">
-        <span class="toggle-lbl" id="tlbl">raat</span>
         <button class="toggle-btn" id="toggle-btn" aria-label="Toggle theme">
           <div class="toggle-card">
             <div class="toggle-face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
@@ -173,10 +171,10 @@ The journey continues, and I'm excited about what lies ahead in the ever-evolvin
     </div></div>
   </footer>
   <script>
-    const html=document.documentElement,tbtn=document.getElementById('toggle-btn'),tlbl=document.getElementById('tlbl');
-    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tlbl.textContent=dark?'raat':'din';tbtn.classList.toggle('flipped',dark);localStorage.setItem('tech-theme',dark?'dark':'light');}
+    const html=document.documentElement,tbtn=document.getElementById('toggle-btn');
+    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tbtn.classList.toggle('flipped',dark);localStorage.setItem('tech-theme',dark?'dark':'light');}
     const saved=localStorage.getItem('tech-theme');
-    applyTheme(saved?saved==='dark':true);
+    applyTheme(saved?saved==='dark':false);
     tbtn.addEventListener('click',()=>{const dark=html.getAttribute('data-theme')==='dark';applyTheme(!dark);});
   </script>
 </body>
