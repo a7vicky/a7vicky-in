@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Journey from Electronics Engineering to Site Reliability Engineering · @a7vicky/tech</title>
+  <meta name="description" content="From B.Tech in Electronics to Senior SRE — my transformation journey through cloud-native infrastructure, automation, and operational excellence."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#fafaf9;--bg-2:#f5f5f4;--bg-3:#e7e5e4;--surface:rgba(255,255,255,0.75);--text:#1c1917;--text-2:#57534e;--text-3:#a8a29e;--border:rgba(0,0,0,0.06);--border-s:rgba(0,0,0,0.1);--accent:#6366f1;--accent-h:#4f46e5;--accent-surf:rgba(99,102,241,0.07);--shadow-sm:0 1px 3px rgba(0,0,0,0.05);--shadow-md:0 4px 16px rgba(0,0,0,0.07);--grain-o:0.04;--t:0.3s ease;}
+    [data-theme="dark"]{--bg:#1c1917;--bg-2:#292524;--bg-3:#3a3633;--surface:rgba(28,25,23,0.85);--text:#fafaf9;--text-2:#a8a29e;--text-3:#57534e;--border:rgba(255,255,255,0.07);--border-s:rgba(255,255,255,0.12);--accent:#818cf8;--accent-h:#6366f1;--accent-surf:rgba(129,140,248,0.08);--shadow-sm:0 1px 3px rgba(0,0,0,0.3);--shadow-md:0 4px 16px rgba(0,0,0,0.3);--grain-o:0.06;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--t),color var(--t);}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:var(--grain-o);transition:opacity var(--t);}
+    .container{max-width:900px;margin:0 auto;padding:0 24px;}
+    .header{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);background:var(--surface);border-bottom:1px solid var(--border);transition:background var(--t),border-color var(--t);}
+    .header-inner{display:flex;align-items:center;justify-content:space-between;height:60px;}
+    .brand-home{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;color:var(--text-3);text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid var(--border-s);background:var(--bg-2);transition:color .2s,border-color .2s;}
+    .brand-home:hover{color:var(--accent);border-color:var(--accent);}
+    .toggle-wrap{display:flex;align-items:center;gap:7px;}
+    .toggle-lbl{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text-3);user-select:none;letter-spacing:.06em;transition:color var(--t);}
+    .toggle-btn{width:36px;height:36px;border:none;background:none;cursor:pointer;perspective:140px;padding:0;display:flex;align-items:center;justify-content:center;}
+    .toggle-card{width:28px;height:28px;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);border-radius:6px;}
+    .toggle-btn.flipped .toggle-card{transform:rotateY(180deg);}
+    .toggle-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--bg-2);border:1px solid var(--border-s);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:background var(--t),border-color var(--t);}
+    .toggle-face svg{width:13px;height:13px;color:var(--text-2);}
+    .toggle-back{transform:rotateY(180deg);}
+    .post-page{max-width:720px;margin:0 auto;padding:clamp(40px,7vw,64px) 0 clamp(80px,12vw,120px);}
+    .post-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(28px,5vw,44px);}
+    .back-link{display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;color:var(--text-3);text-decoration:none;padding:5px 12px;border-radius:999px;border:1px solid var(--border-s);background:var(--bg-2);transition:color .2s,border-color .2s;}
+    .back-link:hover{color:var(--accent);border-color:var(--accent);}
+    .post-topic-badge{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--accent-surf);padding:4px 10px;border-radius:999px;}
+    .post-title{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--text);margin-bottom:14px;transition:color var(--t);}
+    .post-meta{display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-3);margin-bottom:clamp(32px,5vw,48px);letter-spacing:.02em;transition:color var(--t);}
+    .meta-sep{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.4;flex-shrink:0;}
+    .post-content{font-size:clamp(1rem,1.8vw,1.05rem);line-height:1.8;color:var(--text-2);transition:color var(--t);}
+    .post-content>*+*{margin-top:1.4em;}
+    .post-content h1,.post-content h2,.post-content h3,.post-content h4{color:var(--text);font-weight:600;letter-spacing:-.015em;line-height:1.25;margin-top:2em;margin-bottom:.5em;}
+    .post-content h1{font-size:clamp(1.3rem,2.8vw,1.6rem);}
+    .post-content h2{font-size:clamp(1.1rem,2.4vw,1.35rem);border-bottom:1px solid var(--border);padding-bottom:8px;}
+    .post-content h3{font-size:clamp(1rem,2vw,1.15rem);}
+    .post-content p{margin-bottom:1.1em;}
+    .post-content a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;}
+    .post-content a:hover{color:var(--accent-h);}
+    .post-content strong{color:var(--text);font-weight:600;}
+    .post-content code{font-family:'JetBrains Mono',monospace;font-size:.875em;background:var(--bg-2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:var(--accent);}
+    .post-content pre{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:18px 22px;overflow-x:auto;margin:1.6em 0;}
+    .post-content pre code{background:none;border:none;padding:0;color:var(--text-2);font-size:.875rem;}
+    .post-content blockquote{border-left:3px solid var(--accent);padding:2px 0 2px 18px;margin:1.4em 0;color:var(--text-3);font-style:italic;}
+    .post-content ul,.post-content ol{padding-left:22px;margin-bottom:1.1em;}
+    .post-content li{margin-bottom:5px;}
+    .post-content img{max-width:100%;border-radius:8px;margin:1.4em 0;}
+    .post-content hr{border:none;border-top:1px solid var(--border);margin:2em 0;}
+    .footer{border-top:1px solid var(--border);padding:28px 0;transition:border-color var(--t);}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+    .footer-txt{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-3);}
+    .footer-links{display:flex;gap:18px;}
+    .footer-link{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-3);text-decoration:none;transition:color .2s;}
+    .footer-link:hover{color:var(--accent);}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container"><div class="header-inner">
+      <a href="https://a7vicky.in" class="brand-home"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>a7vicky.in</a>
+      <div class="toggle-wrap">
+        <span class="toggle-lbl" id="tlbl">day</span>
+        <button class="toggle-btn" id="toggle-btn" aria-label="Toggle theme">
+          <div class="toggle-card">
+            <div class="toggle-face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
+            <div class="toggle-face toggle-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+          </div>
+        </button>
+      </div>
+    </div></div>
+  </header>
+  <main>
+    <div class="container">
+      <div class="post-page">
+        <div class="post-nav">
+          <a href="/tech/" class="back-link"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>All Posts</a>
+          <span class="post-topic-badge">personal</span>
+        </div>
+        <h1 class="post-title">My Journey from Electronics Engineering to Site Reliability Engineering</h1>
+        <div class="post-meta">
+          <span>September 13, 2025</span>
+          <span class="meta-sep"></span>
+          <span>8 min read</span>
+        </div>
+        <div class="post-content">
+<hr>
+title: "My Journey from Electronics Engineering to Site Reliability Engineering"
+topic: personal
+date: "2025-09-13"
+readTime: "8 min read"
+excerpt: "From B.Tech in Electronics to Senior SRE - my transformation journey through cloud-native infrastructure, automation, and operational excellence."
+<hr>
+<p>Looking back at my career journey, I never imagined that my path would lead me from Electronics and Communications Engineering to becoming a Senior Site Reliability Engineer. Today, I want to share this transformation story - the challenges, learnings, and pivotal moments that shaped my career in the ever-evolving world of cloud infrastructure and DevOps.</p>
+<h2>The Foundation: Electronics Engineering at DIT University</h2>
+<p>My journey began with a B.Tech in Electronics and Communications Engineering from DIT University. Like many engineering students, I started with a traditional mindset about hardware, circuits, and communication systems. However, the rapidly changing technology landscape and my growing fascination with software systems gradually shifted my focus.</p>
+<p>During my university years, I was drawn to the intersection of hardware and software. This curiosity about how systems work together - from the physical layer to the application layer - would later become invaluable in my SRE career, where understanding the full stack is crucial.</p>
+<h2>The Transition: From Theory to Practice</h2>
+<p>The transition from academic learning to industry practice was both exciting and challenging. I realized that the theoretical knowledge from my electronics background, while valuable, needed to be complemented with practical skills in software development, system administration, and cloud technologies.</p>
+<h3>Early Career Lessons</h3>
+<p>My early career taught me several fundamental lessons:</p>
+<ol><li><strong>Continuous Learning is Non-Negotiable</strong>: Technology evolves rapidly, and staying relevant requires constant upskilling</li><li><strong>Problem-Solving Mindset</strong>: Engineering principles from electronics - systematic debugging, root cause analysis - translate beautifully to software systems</li><li><strong>Systems Thinking</strong>: Understanding how components interact is crucial, whether it's electronic circuits or distributed systems</li></ol>
+<h2>Discovering Site Reliability Engineering</h2>
+<p>The concept of Site Reliability Engineering resonated with me immediately. It combined my engineering background with the operational aspects of running large-scale systems. SRE felt like the perfect blend of:</p>
+<ul><li><strong>Engineering Rigor</strong>: Applying software engineering practices to operations</li><li><strong>System Design</strong>: Building reliable, scalable infrastructure</li><li><strong>Automation</strong>: Eliminating toil through intelligent automation</li><li><strong>Monitoring and Observability</strong>: Understanding system behavior through data</li></ul>
+<h2>Building Cloud-Native Expertise</h2>
+<h3>Multi-Cloud Journey</h3>
+<p>One of the most significant aspects of my career has been developing expertise across multiple cloud platforms:</p>
+<p><strong>Amazon Web Services (AWS)</strong> <ul><li>Started with EC2 and S3, gradually mastering services like EKS, RDS, CloudFormation</li><li>Learned to design fault-tolerant architectures using AWS best practices</li><li>Implemented cost optimization strategies for large-scale deployments</li></ul> <strong>Google Cloud Platform (GCP)</strong> <ul><li>Explored GKE for Kubernetes orchestration</li><li>Utilized BigQuery for data analytics and monitoring</li><li>Implemented CI/CD pipelines using Cloud Build</li></ul> <h3>The Multi-Cloud Advantage</h3></p>
+<p>Working across multiple cloud providers taught me that while each platform has its strengths, the fundamental principles of reliability, scalability, and security remain consistent. This experience made me a more versatile engineer, capable of designing cloud-agnostic solutions.</p>
+<h2>Mastering Containerization and Orchestration</h2>
+<h3>Docker: The Game Changer</h3>
+<p>Docker revolutionized how I think about application deployment. The ability to package applications with their dependencies solved countless deployment issues and made environments more predictable.</p>
+<p>Key learnings from Docker: <ul><li><strong>Consistency</strong>: Same behavior across development, staging, and production</li><li><strong>Isolation</strong>: Applications run in isolated environments</li><li><strong>Efficiency</strong>: Better resource utilization compared to traditional VMs</li><li><strong>Portability</strong>: Applications can run anywhere Docker is supported</li></ul> <h3>Kubernetes: Orchestration at Scale</h3></p>
+<p>Kubernetes became the cornerstone of my container orchestration expertise. Managing containerized applications at scale requires sophisticated orchestration, and Kubernetes provides exactly that.</p>
+<p>My Kubernetes journey involved: <ul><li><strong>Cluster Management</strong>: Setting up and maintaining production-grade clusters</li><li><strong>Workload Optimization</strong>: Right-sizing resources and implementing autoscaling</li><li><strong>Security</strong>: Implementing RBAC, network policies, and security best practices</li><li><strong>Monitoring</strong>: Setting up comprehensive observability for Kubernetes workloads</li></ul> <h2>Automation and Programming</h2></p>
+<p>Golang and Python became my primary language for automation, infrastructure management, and data analysis. Its simplicity and extensive ecosystem made it perfect for SRE tasks.</p>
+<p>Applications in my SRE work: <ul><li><strong>Infrastructure Automation</strong>: Automating cloud resource provisioning</li><li><strong>Monitoring Scripts</strong>: Custom monitoring and alerting solutions</li><li><strong>Data Analysis</strong>: Analyzing system metrics and logs</li><li><strong>API Integration</strong>: Building tools that integrate with various platforms</li></ul> <h3>Golang: Performance and Concurrency</h3></p>
+<p>Go's performance characteristics and built-in concurrency made it ideal for building high-performance tools and services.</p>
+<h3>Bash: The Glue</h3>
+<p>Shell scripting remained essential for system administration tasks, quick automation, and integrating different tools in the DevOps pipeline.</p>
+<h2>Operational Excellence Philosophy</h2>
+<h3>Proactive vs Reactive</h3>
+<p>My approach evolved from reactive firefighting to proactive system management:</p>
+<ul><li><strong>Preventive Monitoring</strong>: Setting up alerts that predict issues</li><li><strong>Capacity Planning</strong>: Anticipating growth and scaling needs</li><li><strong>Chaos Engineering</strong>: Intentionally testing system resilience</li><li><strong>Post-Incident Reviews</strong>: Learning from failures without blame</li></ul>
+<h3>Reducing Toil</h3>
+<p>One of the most satisfying aspects of SRE work is identifying and eliminating toil:</p>
+<ul><li><strong>Automation</strong>: Replacing manual processes with automated solutions</li><li><strong>Self-Service</strong>: Empowering teams to solve their own problems</li><li><strong>Documentation</strong>: Creating runbooks and knowledge bases</li><li><strong>Tooling</strong>: Building internal tools that improve efficiency</li></ul>
+<h3>Incident Response</h3>
+<p>Developing mature incident response processes became crucial:</p>
+<ul><li><strong>On-Call Rotations</strong>: Sustainable alerting and escalation procedures</li><li><strong>Runbooks</strong>: Detailed procedures for common issues</li><li><strong>Communication</strong>: Clear communication during incidents</li><li><strong>Learning</strong>: Continuous improvement based on incident learnings</li></ul>
+<h2>Current Focus and Future Goals</h2>
+<h3>Driving Operational Excellence</h3>
+<p>Today, my focus is on building systems and processes that enable teams to deliver reliable software at scale. This involves:</p>
+<ul><li><strong>Platform Engineering</strong>: Building internal platforms that abstract complexity</li><li><strong>Developer Experience</strong>: Making it easier for developers to deploy and monitor their applications</li><li><strong>Reliability Engineering</strong>: Implementing SLIs, SLOs, and error budgets</li><li><strong>Cultural Change</strong>: Promoting a culture of reliability and continuous improvement</li></ul>
+<h3>Emerging Technologies</h3>
+<p>I'm continuously exploring emerging technologies that can improve system reliability:</p>
+<ul><li><strong>Service Mesh</strong>: Implementing Istio for microservices communication</li><li><strong>Serverless</strong>: Leveraging serverless architectures for specific use cases</li><li><strong>AI/ML for Operations</strong>: Using machine learning for predictive monitoring</li><li><strong>Edge Computing</strong>: Understanding the implications of edge deployments</li></ul>
+<h2>Lessons Learned</h2>
+<h3>Career Lessons</h3>
+<ol><li><strong>Embrace Change</strong>: Technology changes rapidly; adaptability is key</li><li><strong>Build Networks</strong>: Relationships and community are invaluable</li><li><strong>Share Knowledge</strong>: Teaching others reinforces your own learning</li><li><strong>Stay Curious</strong>: Always ask "why" and "how can we do this better?"</li><li><strong>Balance</strong>: Sustainable practices lead to long-term success</li></ol>
+<h2>Advice for Aspiring SREs</h2>
+<h3>For Career Changers</h3>
+<p>If you're transitioning from another field:</p>
+<ol><li><strong>Leverage Your Background</strong>: Your previous experience brings unique perspectives</li><li><strong>Start Small</strong>: Begin with basic automation and monitoring projects</li><li><strong>Join Communities</strong>: Engage with SRE communities online and offline</li><li><strong>Find Mentors</strong>: Learn from experienced practitioners</li><li><strong>Be Patient</strong>: Building expertise takes time, but the journey is rewarding</li></ol>
+<h2>Looking Forward</h2>
+<p>The field of Site Reliability Engineering continues to evolve. New challenges around edge computing, AI/ML operations, and sustainable computing are emerging. I'm excited to be part of this evolution and contribute to building more reliable, efficient, and sustainable systems.</p>
+<p>My journey from Electronics Engineering to SRE has been filled with continuous learning, challenging problems, and rewarding solutions. Every day brings new opportunities to improve systems, help teams, and contribute to the broader technology community.</p>
+<h2>Connect and Collaborate</h2>
+<p>I believe in the power of community and knowledge sharing. If you're on a similar journey or facing challenges in your SRE career, I'd love to connect and share experiences. You can find me on:</p>
+<ul><li><strong>GitHub</strong>: <a href="https://github.com/a7vicky">@a7vicky</a> - Check out my projects and contributions</li><li><strong>LinkedIn</strong>: <a href="https://linkedin.com/in/a7vicky">a7vicky</a> - Professional updates and networking</li><li><strong>Twitter</strong>: <a href="https://twitter.com/vicky18dec">@vicky18dec</a> - Tech discussions and insights</li></ul>
+The journey continues, and I'm excited about what lies ahead in the ever-evolving world of Site Reliability Engineering.
+<hr>
+<p><em>What's your SRE journey been like? I'd love to hear about your experiences and challenges in the comments or through direct messages. Let's learn from each other and build better systems together.</em></p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="container"><div class="footer-inner">
+      <p class="footer-txt">&copy; 2027 Abhishek · @a7vicky</p>
+      <div class="footer-links">
+        <a href="/tech/" class="footer-link">/tech</a>
+        <a href="https://a7vicky.in" class="footer-link">a7vicky.in</a>
+      </div>
+    </div></div>
+  </footer>
+  <script>
+    const html=document.documentElement,tbtn=document.getElementById('toggle-btn'),tlbl=document.getElementById('tlbl');
+    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tlbl.textContent=dark?'night':'day';tbtn.classList.toggle('flipped',dark);localStorage.setItem('tech-theme',dark?'dark':'light');}
+    const saved=localStorage.getItem('tech-theme');
+    applyTheme(saved?saved==='dark':window.matchMedia('(prefers-color-scheme:dark)').matches);
+    tbtn.addEventListener('click',()=>{const dark=html.getAttribute('data-theme')==='dark';applyTheme(!dark);});
+  </script>
+</body>
+</html>

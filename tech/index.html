@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>@a7vicky · Tech</title>
+  <meta name="description" content="Writing about SRE, platform engineering, Kubernetes and AI."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#fafaf9;--bg-2:#f5f5f4;--bg-3:#e7e5e4;
+      --surface:rgba(255,255,255,0.75);
+      --text:#1c1917;--text-2:#57534e;--text-3:#a8a29e;
+      --border:rgba(0,0,0,0.06);--border-s:rgba(0,0,0,0.1);
+      --accent:#6366f1;--accent-h:#4f46e5;
+      --accent-glow:rgba(99,102,241,0.12);--accent-surf:rgba(99,102,241,0.07);
+      --shadow-sm:0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md:0 4px 16px rgba(0,0,0,0.07);
+      --grain-o:0.04;--t:0.3s ease;
+    }
+    [data-theme="dark"]{
+      --bg:#1c1917;--bg-2:#292524;--bg-3:#3a3633;
+      --surface:rgba(28,25,23,0.85);
+      --text:#fafaf9;--text-2:#a8a29e;--text-3:#57534e;
+      --border:rgba(255,255,255,0.07);--border-s:rgba(255,255,255,0.12);
+      --accent:#818cf8;--accent-h:#6366f1;
+      --accent-glow:rgba(129,140,248,0.14);--accent-surf:rgba(129,140,248,0.08);
+      --shadow-sm:0 1px 3px rgba(0,0,0,0.3);--shadow-md:0 4px 16px rgba(0,0,0,0.3);
+      --grain-o:0.06;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--t),color var(--t);}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:var(--grain-o);transition:opacity var(--t);}
+    body.flutter{animation:flutter .35s ease;}
+    @keyframes flutter{0%{transform:scale(1)}35%{transform:scale(.9985) rotate(.15deg)}70%{transform:scale(1.001) rotate(-.1deg)}100%{transform:scale(1)}}
+
+    .container{max-width:900px;margin:0 auto;padding:0 24px;}
+
+    /* Header */
+    .header{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);background:var(--surface);border-bottom:1px solid var(--border);transition:background var(--t),border-color var(--t);}
+    .header-inner{display:flex;align-items:center;justify-content:space-between;height:60px;}
+    .header-left{display:flex;align-items:center;gap:14px;}
+    .brand-home{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;color:var(--text-3);text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid var(--border-s);background:var(--bg-2);transition:color .2s,border-color .2s;}
+    .brand-home:hover{color:var(--accent);border-color:var(--accent);}
+    .toggle-wrap{display:flex;align-items:center;gap:7px;}
+    .toggle-lbl{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text-3);user-select:none;letter-spacing:.06em;transition:color var(--t);}
+    .toggle-btn{width:36px;height:36px;border:none;background:none;cursor:pointer;perspective:140px;padding:0;display:flex;align-items:center;justify-content:center;}
+    .toggle-card{width:28px;height:28px;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);border-radius:6px;}
+    .toggle-btn.flipped .toggle-card{transform:rotateY(180deg);}
+    .toggle-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--bg-2);border:1px solid var(--border-s);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:background var(--t),border-color var(--t);}
+    .toggle-face svg{width:13px;height:13px;color:var(--text-2);}
+    .toggle-back{transform:rotateY(180deg);}
+
+    /* Profile strip */
+    .profile-strip{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:clamp(36px,6vw,56px) 0 clamp(24px,4vw,40px);border-bottom:1px solid var(--border);margin-bottom:clamp(28px,5vw,44px);transition:border-color var(--t);}
+    .profile-left{display:flex;align-items:flex-start;gap:18px;flex:1;}
+    .profile-avatar{width:56px;height:56px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid var(--border-s);}
+    .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+    .profile-name{font-size:1.1rem;font-weight:600;letter-spacing:-.02em;color:var(--text);margin-bottom:5px;transition:color var(--t);}
+    .profile-bio{font-size:.875rem;color:var(--text-2);line-height:1.6;max-width:460px;margin-bottom:10px;transition:color var(--t);}
+    .profile-stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .profile-stat{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-3);transition:color var(--t);}
+    .stat-dot{width:3px;height:3px;border-radius:50%;background:var(--text-3);opacity:.4;flex-shrink:0;}
+    .profile-socials{display:flex;gap:12px;flex-shrink:0;padding-top:3px;}
+    .social-icon{color:var(--text-3);text-decoration:none;transition:color .2s;display:flex;align-items:center;}
+    .social-icon:hover{color:var(--accent);}
+
+    /* Feed */
+    .feed-head{display:flex;align-items:center;gap:14px;margin-bottom:24px;flex-wrap:wrap;}
+    .feed-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);white-space:nowrap;transition:color var(--t);}
+    .feed-rule{flex:1;height:1px;background:var(--border);transition:background var(--t);}
+    .topic-chips{display:flex;gap:6px;flex-wrap:wrap;}
+    .chip{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.04em;color:var(--text-3);background:none;border:1px solid var(--border-s);border-radius:999px;padding:3px 10px;cursor:pointer;transition:color .2s,border-color .2s,background .2s;}
+    .chip:hover{color:var(--text-2);border-color:var(--text-3);}
+    .chip.active{color:var(--accent);border-color:var(--accent);background:var(--accent-surf);}
+
+    /* Card grid */
+    .posts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;padding-bottom:clamp(80px,12vw,120px);}
+    .post-card{display:block;text-decoration:none;color:inherit;background:var(--bg-2);border:1px solid var(--border);border-top:2px solid var(--accent);padding:24px 20px 20px;position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease;}
+    .post-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,var(--accent-glow),transparent 70%);opacity:0;transition:opacity .3s ease;}
+    .post-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md),0 0 0 1px var(--accent);}
+    .post-card:hover::before{opacity:1;}
+    .card-topic{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;display:block;transition:color var(--t);}
+    .card-title{font-size:clamp(1rem,2vw,1.2rem);font-weight:600;letter-spacing:-.01em;color:var(--text);margin-bottom:10px;line-height:1.3;transition:color .2s;}
+    .post-card:hover .card-title{color:var(--accent);}
+    .card-excerpt{font-size:.845rem;color:var(--text-3);line-height:1.6;margin-bottom:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color var(--t);}
+    .card-footer{display:flex;align-items:center;justify-content:space-between;}
+    .card-date{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-3);letter-spacing:.04em;transition:color var(--t);}
+    .card-read{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:500;color:var(--accent);display:flex;align-items:center;gap:5px;transition:gap .2s,color var(--t);}
+    .post-card:hover .card-read{gap:9px;}
+
+    /* Empty / loading */
+    .feed-empty{grid-column:1/-1;padding:48px 0;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text-3);letter-spacing:.08em;}
+
+    /* Footer */
+    .footer{border-top:1px solid var(--border);padding:28px 0;transition:border-color var(--t);}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+    .footer-txt{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-3);transition:color var(--t);}
+    .footer-links{display:flex;gap:18px;}
+    .footer-link{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-3);text-decoration:none;transition:color .2s;}
+    .footer-link:hover{color:var(--accent);}
+
+    @media(max-width:580px){.posts-grid{grid-template-columns:1fr;}.profile-strip{flex-direction:column;gap:14px;}.footer-inner{flex-direction:column;align-items:flex-start;}}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container"><div class="header-inner">
+      <div class="header-left">
+        <a href="https://a7vicky.in" class="brand-home">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          a7vicky.in
+        </a>
+      </div>
+      <div class="toggle-wrap">
+        <span class="toggle-lbl" id="tlbl">day</span>
+        <button class="toggle-btn" id="toggle-btn" aria-label="Toggle theme">
+          <div class="toggle-card">
+            <div class="toggle-face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
+            <div class="toggle-face toggle-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+          </div>
+        </button>
+      </div>
+    </div></div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- Profile strip -->
+      <div class="profile-strip">
+        <div class="profile-left">
+          <div class="profile-avatar">
+            <img src="../avatar.png" alt="Abhishek"/>
+          </div>
+          <div>
+            <h1 class="profile-name">Abhishek</h1>
+            <p class="profile-bio">Senior SRE at Red Hat. 10+ years making systems reliable. Writing about the craft of building things that don't break at 3am.</p>
+            <div class="profile-stats">
+              <span class="profile-stat" id="stat-count">— articles</span>
+              <span class="stat-dot"></span>
+              <span class="profile-stat">Red Hat</span>
+            </div>
+          </div>
+        </div>
+        <div class="profile-socials">
+          <a href="https://github.com/a7vicky" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+          </a>
+          <a href="https://twitter.com/vicky18dec" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="https://linkedin.com/in/a7vicky" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Feed header + filters -->
+      <div class="feed-head">
+        <span class="feed-label" id="feed-label">All entries</span>
+        <div class="feed-rule"></div>
+        <div class="topic-chips" id="topic-chips"></div>
+      </div>
+
+      <!-- Posts grid -->
+      <div class="posts-grid" id="posts-grid">
+        <div class="feed-empty" id="feed-loading">Loading…</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container"><div class="footer-inner">
+      <p class="footer-txt">&copy; 2027 Abhishek · @a7vicky</p>
+      <div class="footer-links">
+        <a href="https://a7vicky.in" class="footer-link">a7vicky.in</a>
+        <a href="https://a7vicky.in/syahi" class="footer-link">/syahi</a>
+        <a href="https://github.com/a7vicky" class="footer-link" target="_blank" rel="noopener noreferrer">github</a>
+      </div>
+    </div></div>
+  </footer>
+
+  <script>
+    // Theme
+    const html=document.documentElement,tbtn=document.getElementById('toggle-btn'),tlbl=document.getElementById('tlbl');
+    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tlbl.textContent=dark?'night':'day';tbtn.classList.toggle('flipped',dark);localStorage.setItem('tech-theme',dark?'dark':'light');}
+    const saved=localStorage.getItem('tech-theme');
+    applyTheme(saved?saved==='dark':window.matchMedia('(prefers-color-scheme:dark)').matches);
+    tbtn.addEventListener('click',()=>{const dark=html.getAttribute('data-theme')==='dark';document.body.classList.add('flutter');document.body.addEventListener('animationend',()=>document.body.classList.remove('flutter'),{once:true});applyTheme(!dark);});
+
+    // Posts
+    let allPosts=[], activeTopic='all';
+
+    function fmtDate(d){return new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'short'});}
+
+    function renderGrid(posts){
+      const grid=document.getElementById('posts-grid');
+      grid.innerHTML='';
+      if(!posts.length){const e=document.createElement('p');e.className='feed-empty';e.textContent='No posts in this topic yet.';grid.appendChild(e);return;}
+      posts.forEach(p=>{
+        const a=document.createElement('a');
+        a.className='post-card';
+        a.href=`posts/${p.slug}/`;
+
+        const topic=document.createElement('span');topic.className='card-topic';topic.textContent=p.topic||'';
+        const title=document.createElement('h2');title.className='card-title';title.textContent=p.title;
+        const exc=document.createElement('p');exc.className='card-excerpt';exc.textContent=p.excerpt||'';
+        const footer=document.createElement('div');footer.className='card-footer';
+        const date=document.createElement('span');date.className='card-date';date.textContent=fmtDate(p.date);
+        const read=document.createElement('span');read.className='card-read';read.innerHTML='Read <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+        footer.appendChild(date);footer.appendChild(read);
+
+        a.appendChild(topic);a.appendChild(title);a.appendChild(exc);a.appendChild(footer);
+        grid.appendChild(a);
+      });
+    }
+
+    function setTopic(t){
+      activeTopic=t;
+      document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.topic===t));
+      const fl=document.getElementById('feed-label');
+      fl.textContent=t==='all'?'All entries':t;
+      const filtered=t==='all'?allPosts:allPosts.filter(p=>p.topic===t);
+      renderGrid(filtered);
+    }
+
+    async function loadPosts(){
+      const loading=document.getElementById('feed-loading');
+      try{
+        const res=await fetch('posts.json');if(!res.ok)throw new Error();
+        const data=await res.json();allPosts=data.posts||[];
+        document.getElementById('stat-count').textContent=`${allPosts.length} article${allPosts.length!==1?'s':''}`;
+
+        // Topic chips
+        const topics=['all',...new Set(allPosts.map(p=>p.topic).filter(Boolean))];
+        const chips=document.getElementById('topic-chips');
+        topics.forEach(t=>{const b=document.createElement('button');b.className='chip'+(t==='all'?' active':'');b.dataset.topic=t;b.textContent=t;b.addEventListener('click',()=>setTopic(t));chips.appendChild(b);});
+
+        loading?.remove();
+        renderGrid(allPosts);
+      }catch{if(loading)loading.textContent='Could not load posts.';}
+    }
+    loadPosts();
+  </script>
+</body>
+</html>

@@ -18,77 +18,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout a7vicky-in (root)
+      - name: Checkout a7vicky-in
         uses: actions/checkout@v4
-        with:
-          path: root-site
-
-      - name: Checkout a7vicky-shyahi
-        uses: actions/checkout@v4
-        with:
-          repository: a7vicky/a7vicky-shyahi
-          path: shyahi-src
-
-      - name: Checkout a7vicky-blog
-        uses: actions/checkout@v4
-        with:
-          repository: a7vicky/a7vicky-blog
-          path: blog-src
-
-      - name: Sync Google Docs content
-        working-directory: root-site
-        run: node cms/sync.mjs
-        continue-on-error: true
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: npm
-          cache-dependency-path: blog-src/package-lock.json
 
-      - name: Install blog dependencies
-        working-directory: blog-src
-        run: npm ci
-
-      - name: Build tech blog with basePath /tech
-        working-directory: blog-src
+      - name: Sync content (Google Docs + YouTube → JSON, Markdown → HTML)
+        run: node cms/sync.mjs
+        continue-on-error: true
         env:
-          NEXT_PUBLIC_BASE_PATH: /tech
-          NODE_ENV: production
-        run: npm run build
-
-      - name: Assemble site
-        run: |
-          mkdir -p dist/syahi dist/tech
-
-          # / — author homepage
-          cp root-site/index.html  dist/index.html
-          cp root-site/avatar.png  dist/avatar.png
-          cp root-site/CNAME       dist/CNAME
-          touch dist/.nojekyll
-
-          # /shyahi — literary site
-          cp shyahi-src/index.html dist/syahi/index.html
-          cp shyahi-src/avatar.png dist/syahi/avatar.png
-          [ -f shyahi-src/pieces.json ] && cp shyahi-src/pieces.json dist/syahi/pieces.json || true
-
-          # /galiyara — photo gallery
-          mkdir -p dist/galiyara
-          cp -r root-site/galiyara/. dist/galiyara/
-
-          # /mehfil — music
-          mkdir -p dist/mehfil
-          cp -r root-site/mehfil/. dist/mehfil/
-
-          # /tech — Next.js static export
-          cp -r blog-src/out/. dist/tech/
-          touch dist/tech/.nojekyll
+          GOOGLE_CLIENT_ID:     ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          YOUTUBE_API_KEY:      ${{ secrets.YOUTUBE_API_KEY }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: .
 
   deploy:
     needs: build
