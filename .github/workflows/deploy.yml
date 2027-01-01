@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Auto-sync from Google Drive every 6 hours so new photos appear without a manual push
+    - cron: '0 */6 * * *'
 
 permissions:
   contents: read
@@ -26,10 +29,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Sync content (Google Docs + YouTube → JSON, Markdown → HTML)
+      - name: Sync content (Drive photos + YouTube + syahi + tech → JSON/HTML)
         run: node cms/sync.mjs
         continue-on-error: true
         env:
+          GOOGLE_API_KEY:       ${{ secrets.GOOGLE_API_KEY }}
           GOOGLE_CLIENT_ID:     ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}

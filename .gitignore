@@ -1,2 +1,4 @@
 dist/
 .preview-dist/
+.env
+.env.local

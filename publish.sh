@@ -12,6 +12,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Load .env if present (keeps secrets out of git)
+if [ -f .env ]; then
+  set -a; source .env; set +a
+fi
+
 MODE="${1:-all}"
 
 case "$MODE" in
