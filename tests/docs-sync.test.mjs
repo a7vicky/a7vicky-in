@@ -87,3 +87,36 @@ test('end-to-end build preserves poems, renders safe Markdown, updates and remov
     url.includes('/token') ? reply({ access_token: 'test' }) : new Response('', { status: 404 })
   }), /Cannot access/);
 });
+
+test('blank and omitted Docs folders skip without credentials or network calls', async () => {
+  for (const config of [{}, { folders: {} }, { folders: { poem: '', prose: '  ', tech: null } }]) {
+    assert.deepEqual(await importDocs({ config, env: {}, request: () => { throw Error('Unexpected network access'); } }), { entries: [], kinds: [] });
+  }
+});
+
+test('complete deployment sync succeeds without Drive configuration or secrets', () => {
+  const root = mkdtempSync(join(tmpdir(), 'optional-drive-'));
+  try {
+    for (const path of ['cms', 'tech', 'syahi', 'galiyara', 'mehfil'])
+      cpSync(new URL('../' + path, import.meta.url), join(root, path), { recursive: true });
+    const photos = readFileSync(join(root, 'galiyara/photos.json'), 'utf8');
+    writeFileSync(join(root, 'offline.mjs'), "globalThis.fetch = () => { throw new Error('Unexpected network access'); };\n");
+    const offlineEnv = { ...process.env, GOOGLE_API_KEY: '', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '', GOOGLE_REFRESH_TOKEN: '', YOUTUBE_API_KEY: '' };
+    const run = () => {
+      const output = execFileSync(process.execPath, ['--import', join(root, 'offline.mjs'), join(root, 'cms/sync.mjs')], { env: offlineEnv, encoding: 'utf8' });
+      assert.match(output, /Done/);
+      assert.equal(readFileSync(join(root, 'galiyara/photos.json'), 'utf8'), photos);
+      assert.ok(JSON.parse(readFileSync(join(root, 'tech/posts.json'))).posts.length > 0);
+    };
+    run(); // Shipped placeholder URLs.
+    writeFileSync(join(root, 'cms/docs/config.json'), JSON.stringify({ folders: { poem: '', prose: ' ', tech: null } }));
+    writeFileSync(join(root, 'cms/galiyara/config.json'), JSON.stringify({ folderId: ' ' }));
+    run();
+    writeFileSync(join(root, 'cms/docs/config.json'), '{}');
+    writeFileSync(join(root, 'cms/galiyara/config.json'), '{}');
+    run();
+    rmSync(join(root, 'cms/docs/config.json'));
+    rmSync(join(root, 'cms/galiyara/config.json'));
+    run();
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

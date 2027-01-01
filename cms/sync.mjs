@@ -20,7 +20,7 @@
  * ───────────────────────────────────────────────────────────────────────
  */
 
-import { importDocs, folderId } from './docs/sync.mjs';
+import { importDocs, folderId as parseDriveFolderId } from './docs/sync.mjs';
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { join, basename, extname, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -216,9 +216,9 @@ async function syncGaliyara() {
   }
 
   const config = JSON.parse(readFileSync(configPath, 'utf8'));
-  config.folderId = folderId(config.folderId);
+  config.folderId = parseDriveFolderId(config.folderId);
   if (!config.folderId) {
-    console.log('  no folderId in cms/galiyara/config.json — see cms/galiyara/setup-auth.mjs');
+    console.log('  Google Drive photos not configured — skipping; existing photos are unchanged.');
     return;
   }
 

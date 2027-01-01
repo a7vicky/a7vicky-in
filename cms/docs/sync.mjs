@@ -1,6 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 export function folderId(value) {
+  if (value == null) return null;
+  if (typeof value !== 'string') throw new Error('Use a Google Drive folder link or folder ID.');
+  value = value.trim();
   if (!value || value.includes('REPLACE_WITH_')) return null;
   const id = value.includes('://') ? new URL(value).pathname.match(/\/folders\/([\w-]+)/)?.[1] : value;
   if (!id || !/^[\w-]+$/.test(id)) throw new Error('Use a Google Drive folder link or folder ID.');
@@ -10,11 +13,15 @@ export function folderId(value) {
 // Read all selected folders before changing any generated content. An export failure
 // must stop deployment rather than silently publish an incomplete collection.
 export async function importDocs({ target, config, env = process.env, request = fetch } = {}) {
-  config ??= JSON.parse(readFileSync(new URL('./config.json', import.meta.url), 'utf8'));
-  const folders = Object.entries(config.folders).filter(([kind]) =>
+  const configPath = new URL('./config.json', import.meta.url);
+  config ??= existsSync(configPath) ? JSON.parse(readFileSync(configPath, 'utf8')) : {};
+  const folders = Object.entries(config.folders ?? {}).filter(([kind]) =>
     target === 'tech' ? kind === 'tech' : target === 'syahi' ? ['poem', 'prose'].includes(kind) : true
   ).map(([kind, value]) => ({ kind, id: folderId(value) })).filter(f => f.id);
-  if (!folders.length) return { entries: [], kinds: [] };
+  if (!folders.length) {
+    console.log('  Google Docs folders not configured — skipping import.');
+    return { entries: [], kinds: [] };
+  }
   if (folders.some(f => !['poem', 'prose', 'tech'].includes(f.kind))) throw new Error('Unknown document folder type.');
   const { GOOGLE_CLIENT_ID: client_id, GOOGLE_CLIENT_SECRET: client_secret, GOOGLE_REFRESH_TOKEN: refresh_token } = env;
   if (!client_id || !client_secret || !refresh_token) throw new Error('Google Docs needs OAuth credentials. Run node cms/galiyara/setup-auth.mjs --oauth, then add the three GOOGLE_* credentials to GitHub Actions secrets.');
