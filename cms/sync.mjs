@@ -352,9 +352,12 @@ function markdownToHtml(md) {
   // ordered lists
   h = h.replace(/(^\d+\. .+\n?)+/gm, block =>
     '<ol>' + block.split('\n').filter(Boolean).map(l => `<li>${l.replace(/^\d+\. /,'')}</li>`).join('') + '</ol>');
-  // links + images
-  h = h.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1">');
-  h = h.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
+  // links + images — validate URL scheme to prevent javascript: XSS baked into generated HTML
+  function safeUrl(u) {
+    return /^(https?:\/\/|mailto:|\/#?|\/[^/])/.test(u.trim()) ? u : '#';
+  }
+  h = h.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_,alt,url) => `<img src="${safeUrl(url)}" alt="${escHtml(alt)}">`);
+  h = h.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_,text,url) => `<a href="${safeUrl(url)}">${text}</a>`);
   // paragraphs
   const blocks = h.split(/\n{2,}/);
   h = blocks.map(b => {

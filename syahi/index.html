@@ -234,7 +234,26 @@
       const card=document.createElement('div');
       card.className='piece-card'; card.setAttribute('role','button'); card.setAttribute('tabindex','0');
       card.style.animationDelay=`${idx*70}ms`;
-      card.innerHTML=`<span class="card-genre">${piece.genre||'रचना'}</span><div class="card-title${piece.italic_title?' italic':''}">${piece.title}</div><div class="card-preview">${firstLine(piece)}</div><div class="card-footer"><span class="card-date">${piece.date||''}</span><span class="card-read">पढ़ें <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></div>`;
+
+      const genre=document.createElement('span');genre.className='card-genre';
+      genre.textContent=piece.genre||'रचना';
+
+      const title=document.createElement('div');
+      title.className='card-title'+(piece.italic_title?' italic':'');
+      title.textContent=piece.title;
+
+      const preview=document.createElement('div');preview.className='card-preview';
+      preview.textContent=firstLine(piece);
+
+      const foot=document.createElement('div');foot.className='card-footer';
+      const date=document.createElement('span');date.className='card-date';
+      date.textContent=piece.date||'';
+      const readEl=document.createElement('span');readEl.className='card-read';
+      // static SVG — no user data
+      readEl.innerHTML='पढ़ें <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+      foot.appendChild(date);foot.appendChild(readEl);
+
+      card.appendChild(genre);card.appendChild(title);card.appendChild(preview);card.appendChild(foot);
       card.addEventListener('click',()=>goPiece(piece.slug));
       card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')goPiece(piece.slug);});
       return card;
@@ -254,9 +273,15 @@
       const nav=document.getElementById('pv-sibling-nav');nav.innerHTML='';
       const prev=idx<pieces.length-1?pieces[idx+1]:null;
       const next=idx>0?pieces[idx-1]:null;
-      if(prev){const el=document.createElement('div');el.className='pv-sibling';el.innerHTML=`<span class="pv-sibling-dir">← पिछली</span><span class="pv-sibling-ttl">${prev.title}</span>`;el.onclick=()=>goPiece(prev.slug);nav.appendChild(el);}
+      if(prev){const el=document.createElement('div');el.className='pv-sibling';
+        const pd=document.createElement('span');pd.className='pv-sibling-dir';pd.textContent='← पिछली';
+        const pt=document.createElement('span');pt.className='pv-sibling-ttl';pt.textContent=prev.title;
+        el.appendChild(pd);el.appendChild(pt);el.onclick=()=>goPiece(prev.slug);nav.appendChild(el);}
       else nav.appendChild(Object.assign(document.createElement('div'),{className:'pv-sibling-empty'}));
-      if(next){const el=document.createElement('div');el.className='pv-sibling right';el.innerHTML=`<span class="pv-sibling-dir">अगली →</span><span class="pv-sibling-ttl">${next.title}</span>`;el.onclick=()=>goPiece(next.slug);nav.appendChild(el);}
+      if(next){const el=document.createElement('div');el.className='pv-sibling right';
+        const nd=document.createElement('span');nd.className='pv-sibling-dir';nd.textContent='अगली →';
+        const nt=document.createElement('span');nt.className='pv-sibling-ttl';nt.textContent=next.title;
+        el.appendChild(nd);el.appendChild(nt);el.onclick=()=>goPiece(next.slug);nav.appendChild(el);}
     }
 
     async function loadPieces(){

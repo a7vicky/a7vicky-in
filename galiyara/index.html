@@ -233,16 +233,44 @@
       const nav=document.getElementById('pv-sibling-nav');nav.innerHTML='';
       const prev=idx>0?photos[idx-1]:null;
       const next=idx<photos.length-1?photos[idx+1]:null;
-      if(prev){const el=document.createElement('div');el.className='pv-sibling';el.innerHTML=`<span class="pv-sibling-dir">← पिछली</span><span class="pv-sibling-ttl">${prev.caption||'तस्वीर '+(idx)}</span>`;el.onclick=()=>goPhoto(idx-1);nav.appendChild(el);}
+      if(prev){const el=document.createElement('div');el.className='pv-sibling';
+        const d1=document.createElement('span');d1.className='pv-sibling-dir';d1.textContent='← पिछली';
+        const t1=document.createElement('span');t1.className='pv-sibling-ttl';t1.textContent=prev.caption||('तस्वीर '+idx);
+        el.appendChild(d1);el.appendChild(t1);el.onclick=()=>goPhoto(idx-1);nav.appendChild(el);}
       else nav.appendChild(Object.assign(document.createElement('div'),{className:'pv-sibling-empty'}));
-      if(next){const el=document.createElement('div');el.className='pv-sibling right';el.innerHTML=`<span class="pv-sibling-dir">अगली →</span><span class="pv-sibling-ttl">${next.caption||'तस्वीर '+(idx+2)}</span>`;el.onclick=()=>goPhoto(idx+1);nav.appendChild(el);}
+      if(next){const el=document.createElement('div');el.className='pv-sibling right';
+        const d2=document.createElement('span');d2.className='pv-sibling-dir';d2.textContent='अगली →';
+        const t2=document.createElement('span');t2.className='pv-sibling-ttl';t2.textContent=next.caption||('तस्वीर '+(idx+2));
+        el.appendChild(d2);el.appendChild(t2);el.onclick=()=>goPhoto(idx+1);nav.appendChild(el);}
     }
 
     function renderCard(p,i){
       const card=document.createElement('div');
       card.className='photo-card';card.setAttribute('role','button');card.setAttribute('tabindex','0');
       card.style.animationDelay=`${i*60}ms`;
-      card.innerHTML=`<div class="photo-card-img"><img src="${p.thumb||p.url}" alt="${p.caption||''}" loading="lazy"/></div><div class="photo-card-body"><div class="photo-card-caption">${p.caption||'तस्वीर '+(i+1)}</div><div class="photo-card-footer"><span class="photo-card-date">${p.date||''}</span><span class="photo-card-read">देखें <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></div></div>`;
+
+      // Image wrapper
+      const imgWrap=document.createElement('div');imgWrap.className='photo-card-img';
+      const img=document.createElement('img');
+      img.setAttribute('src',p.thumb||p.url);
+      img.setAttribute('alt',p.caption||'');
+      img.setAttribute('loading','lazy');
+      imgWrap.appendChild(img);
+
+      // Body
+      const body=document.createElement('div');body.className='photo-card-body';
+      const cap=document.createElement('div');cap.className='photo-card-caption';
+      cap.textContent=p.caption||('तस्वीर '+(i+1));
+      const foot=document.createElement('div');foot.className='photo-card-footer';
+      const date=document.createElement('span');date.className='photo-card-date';
+      date.textContent=p.date||'';
+      const readEl=document.createElement('span');readEl.className='photo-card-read';
+      // static SVG icon — no user data
+      readEl.innerHTML='देखें <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+      foot.appendChild(date);foot.appendChild(readEl);
+      body.appendChild(cap);body.appendChild(foot);
+
+      card.appendChild(imgWrap);card.appendChild(body);
       card.addEventListener('click',()=>goPhoto(i));
       card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')goPhoto(i);});
       return card;
