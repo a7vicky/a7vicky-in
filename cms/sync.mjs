@@ -10,7 +10,7 @@
  *   • slug.json   (optional) metadata override: { topic, date, readTime, excerpt }
  *   slug = filename without extension = URL slug of the post
  *
- * SHYAHI PIECES — drop in  cms/shyahi/
+ * SYAHI PIECES — drop in  cms/syahi/
  *   • slug.html   Google Docs HTML export
  *   • slug.md     Markdown — blank lines separate stanzas (for poems)
  *   • slug.json   (required for new pieces) metadata:
@@ -24,10 +24,9 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 
 import { join, basename, extname, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
-const __dir     = dirname(fileURLToPath(import.meta.url));
-const root      = join(__dir, '..');
-const blogDir   = join(root, '..', 'a7vicky-blog');
-const shyahiDir = join(root, '..', 'a7vicky-shyahi');
+const __dir    = dirname(fileURLToPath(import.meta.url));
+const root     = join(__dir, '..');
+const syahiDir = join(root, 'syahi');
 
 // ── Utilities ──────────────────────────────────────────────────────────────
 
@@ -164,67 +163,27 @@ function listBases(subdir) {
   return [...seen];
 }
 
-// ── Sync tech posts ────────────────────────────────────────────────────────
+// ── Sync syahi pieces ──────────────────────────────────────────────────────
 
-async function syncTech() {
-  const bases = listBases('tech');
+async function syncSyahi() {
+  const bases = listBases('syahi');
   if (!bases.length) {
-    console.log('  no files in cms/tech/ — drop a .html or .md file to add a post');
+    console.log('  no files in cms/syahi/ — drop a .html or .md + .json to add a piece');
     return;
   }
 
-  for (const base of bases) {
-    const entry = readCmsEntry(join(__dir, 'tech'), base);
-    if (!entry) continue;
-
-    const { content, format, meta } = entry;
-    const md = format === 'html' ? htmlToMarkdown(content) : content;
-
-    const title   = meta.title   || (format === 'html' ? extractTitle(content) : '') || base;
-    const excerpt = meta.excerpt || (format === 'html' ? extractExcerpt(content) : md.split('\n')[0] || '');
-    const topic   = meta.topic   || 'general';
-    const date    = meta.date    || new Date().toISOString().slice(0,10);
-
-    const topicDir = join(blogDir, 'posts', topic);
-    if (!existsSync(topicDir)) mkdirSync(topicDir, { recursive: true });
-
-    const fm = [
-      '---',
-      `title: "${title.replace(/"/g,'\\"')}"`,
-      `topic: ${topic}`,
-      `date: "${date}"`,
-      `readTime: "${meta.readTime || '5 min read'}"`,
-      `excerpt: "${excerpt.replace(/"/g,'\\"')}"`,
-      '---\n',
-    ].join('\n');
-
-    const dest = join(topicDir, `${meta.slug}.md`);
-    writeFileSync(dest, fm + md);
-    console.log(`  ✓ posts/${topic}/${meta.slug}.md`);
-  }
-}
-
-// ── Sync shyahi pieces ─────────────────────────────────────────────────────
-
-async function syncShyahi() {
-  const bases = listBases('shyahi');
-  if (!bases.length) {
-    console.log('  no files in cms/shyahi/ — drop a .html or .md + .json to add a piece');
-    return;
-  }
-
-  const piecesPath = join(shyahiDir, 'pieces.json');
+  const piecesPath = join(syahiDir, 'pieces.json');
   const existing   = existsSync(piecesPath)
     ? JSON.parse(readFileSync(piecesPath, 'utf8'))
     : { pieces: [] };
 
   for (const base of bases) {
-    const entry = readCmsEntry(join(__dir, 'shyahi'), base);
+    const entry = readCmsEntry(join(__dir, 'syahi'), base);
     if (!entry) continue;
 
     const { content, format, meta } = entry;
-    const title    = meta.title    || (format === 'html' ? extractTitle(content) : '') || base;
-    const piece    = format === 'html'
+    const title = meta.title || (format === 'html' ? extractTitle(content) : '') || base;
+    const piece = format === 'html'
       ? htmlToShyahiPiece(content, { ...meta, title, type: meta.type || 'prose', genre: meta.genre || 'गद्य', slug: meta.slug })
       : mdToShyahiPiece(content,   { ...meta, title, type: meta.type || 'prose', genre: meta.genre || 'गद्य', slug: meta.slug });
 
@@ -232,7 +191,7 @@ async function syncShyahi() {
     if (idx >= 0) existing.pieces[idx] = piece;
     else existing.pieces.unshift(piece);
 
-    console.log(`  ✓ shyahi/${meta.slug}`);
+    console.log(`  ✓ syahi/${meta.slug}`);
   }
 
   writeFileSync(piecesPath, JSON.stringify(existing, null, 2));
@@ -308,16 +267,85 @@ async function syncGaliyara() {
   writeFileSync(dest, JSON.stringify({ photos }, null, 2));
   console.log(`  ✓ galiyara/photos.json (${photos.length} photos)`);
 }
+
+// ── Sync mehfil playlist → mehfil/songs.json ──────────────────────────────
+
+async function syncMehfil() {
+  const playlistPath = join(__dir, 'mehfil', 'playlist.json');
+  if (!existsSync(playlistPath)) {
+    console.log('  no cms/mehfil/playlist.json — skipping');
+    return;
+  }
+  const playlist = JSON.parse(readFileSync(playlistPath, 'utf8'));
+  const apiKey   = process.env.YOUTUBE_API_KEY;
+
+  async function fetchYtMetadata(ids) {
+    if (!apiKey || !ids.length) return {};
+    const url = `https://www.googleapis.com/youtube/v3/videos?id=${ids.join(',')}&part=snippet,contentDetails&key=${apiKey}`;
+    const res  = await fetch(url);
+    const data = await res.json();
+    if (data.error) { console.error('  ✗ YouTube API error:', data.error.message); return {}; }
+    const map = {};
+    for (const item of data.items || []) {
+      const dur = item.contentDetails?.duration || '';
+      const m = dur.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      const h = +(m?.[1]||0), min = +(m?.[2]||0), sec = +(m?.[3]||0);
+      const fmtDur = h ? `${h}:${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}` : `${min}:${String(sec).padStart(2,'0')}`;
+      map[item.id] = { title: item.snippet?.title||'', artist: item.snippet?.channelTitle||'', duration: fmtDur };
+    }
+    return map;
+  }
+
+  const YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  function sanitizeText(s) { return String(s||'').replace(/[<>"'&]/g,'').trim().slice(0,300); }
+
+  const toFetch = apiKey ? playlist.songs.filter(s => !s.title || s.title === s.id).map(s => s.id) : [];
+  const ytMeta  = await fetchYtMetadata(toFetch);
+
+  const songs = playlist.songs
+    .filter(s => { if (!YT_ID_RE.test(s.id)) { console.warn(`  ⚠ skipping invalid video ID: ${s.id}`); return false; } return true; })
+    .map(s => {
+      const meta = ytMeta[s.id] || {};
+      return {
+        id:       s.id,
+        title:    sanitizeText(s.title    || meta.title    || s.id),
+        artist:   sanitizeText(s.artist   || meta.artist   || ''),
+        album:    sanitizeText(s.album    || meta.album    || ''),
+        duration: sanitizeText(s.duration || meta.duration || ''),
+        thumb:    `https://img.youtube.com/vi/${s.id}/hqdefault.jpg`,
+        url:      `https://music.youtube.com/watch?v=${s.id}`,
+      };
+    });
+
+  const dest = join(root, 'mehfil', 'songs.json');
+  writeFileSync(dest, JSON.stringify({ songs }, null, 2));
+  console.log(`  ✓ mehfil/songs.json (${songs.length} songs)`);
+}
+
 // ── Main ───────────────────────────────────────────────────────────────────
 
-console.log('\n▸ Syncing tech posts from cms/tech/…');
-await syncTechStatic();
+const onlyMode   = process.argv.find(a => a === '--only');
+const onlyTarget = onlyMode ? process.argv[process.argv.indexOf('--only') + 1] : null;
 
-console.log('\n▸ Syncing shyahi pieces from cms/shyahi/…');
-await syncShyahi();
+if (!onlyTarget || onlyTarget === 'tech') {
+  console.log('\n▸ Syncing tech posts from cms/tech/…');
+  await syncTechStatic();
+}
 
-console.log('\n▸ Syncing Google Photos → galiyara…');
-await syncGaliyara();
+if (!onlyTarget || onlyTarget === 'syahi') {
+  console.log('\n▸ Syncing syahi pieces from cms/syahi/…');
+  await syncSyahi();
+}
+
+if (!onlyTarget || onlyTarget === 'galiyara') {
+  console.log('\n▸ Syncing Google Photos → galiyara…');
+  await syncGaliyara();
+}
+
+if (!onlyTarget || onlyTarget === 'mehfil') {
+  console.log('\n▸ Syncing mehfil playlist from cms/mehfil/playlist.json…');
+  await syncMehfil();
+}
 
 console.log('\nDone.\n');
 
@@ -372,7 +400,7 @@ function markdownToHtml(md) {
 function postPageHtml(post, contentHtml) {
   const d = new Date(post.date).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -382,8 +410,8 @@ function postPageHtml(post, contentHtml) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <style>
-    :root{--bg:#faf7f0;--bg-2:#f4efe3;--bg-3:#ede7d7;--surface:rgba(250,247,240,0.88);--text:#1a1510;--text-2:#5a4f42;--text-3:#9a8d7e;--border:rgba(26,21,16,0.08);--border-s:rgba(26,21,16,0.14);--accent:#6366f1;--accent-h:#4f46e5;--accent-surf:rgba(99,102,241,0.07);--shadow-sm:0 1px 3px rgba(26,21,16,0.07);--shadow-md:0 4px 16px rgba(26,21,16,0.08);--grain-o:0.045;--t:0.4s ease;}
-    [data-theme="dark"]{--bg:#12100c;--bg-2:#1c1915;--bg-3:#252018;--surface:rgba(28,25,20,0.90);--text:#f0ebe0;--text-2:#a89880;--text-3:#5c5245;--border:rgba(240,235,224,0.08);--border-s:rgba(240,235,224,0.14);--accent:#818cf8;--accent-h:#6366f1;--accent-surf:rgba(129,140,248,0.08);--shadow-sm:0 1px 3px rgba(0,0,0,0.3);--shadow-md:0 4px 16px rgba(0,0,0,0.3);--grain-o:0.06;}
+    :root{--bg:#0f0d09;--bg-2:#1a160e;--bg-3:#251e14;--surface:rgba(26,22,14,0.96);--text:#ede4ce;--text-2:#b89e72;--text-3:#7a6448;--border:rgba(237,228,206,0.07);--border-s:rgba(237,228,206,0.14);--accent:#818cf8;--accent-h:#6366f1;--accent-surf:rgba(129,140,248,0.08);--shadow-sm:0 1px 3px rgba(0,0,0,0.3);--shadow-md:0 4px 16px rgba(0,0,0,0.3);--grain-o:0.06;--t:0.4s ease;}
+    [data-theme="light"]{--bg:#f9f0df;--bg-2:#f0e3c4;--bg-3:#e4d0a8;--surface:rgba(249,240,223,0.96);--text:#1a1008;--text-2:#5a3c1c;--text-3:#9a7850;--border:rgba(26,16,8,0.1);--border-s:rgba(26,16,8,0.18);--accent:#4f46e5;--accent-h:#3730a3;--accent-surf:rgba(79,70,229,0.07);--shadow-sm:0 1px 3px rgba(26,16,8,0.07);--shadow-md:0 4px 16px rgba(26,16,8,0.08);--grain-o:0.03;}
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
     html{scroll-behavior:smooth;}
     body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--t),color var(--t);}
@@ -440,7 +468,7 @@ function postPageHtml(post, contentHtml) {
     <div class="container"><div class="header-inner">
       <a href="https://a7vicky.in" class="brand-home"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>a7vicky.in</a>
       <div class="toggle-wrap">
-        <span class="toggle-lbl" id="tlbl">day</span>
+        <span class="toggle-lbl" id="tlbl">raat</span>
         <button class="toggle-btn" id="toggle-btn" aria-label="Toggle theme">
           <div class="toggle-card">
             <div class="toggle-face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
@@ -480,9 +508,9 @@ ${contentHtml}
   </footer>
   <script>
     const html=document.documentElement,tbtn=document.getElementById('toggle-btn'),tlbl=document.getElementById('tlbl');
-    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tlbl.textContent=dark?'night':'day';tbtn.classList.toggle('flipped',dark);localStorage.setItem('tech-theme',dark?'dark':'light');}
+    function applyTheme(dark){html.setAttribute('data-theme',dark?'dark':'light');tlbl.textContent=dark?'raat':'din';tbtn.classList.toggle('flipped',dark);localStorage.setItem('tech-theme',dark?'dark':'light');}
     const saved=localStorage.getItem('tech-theme');
-    applyTheme(saved?saved==='dark':window.matchMedia('(prefers-color-scheme:dark)').matches);
+    applyTheme(saved?saved==='dark':true);
     tbtn.addEventListener('click',()=>{const dark=html.getAttribute('data-theme')==='dark';applyTheme(!dark);});
   </script>
 </body>
